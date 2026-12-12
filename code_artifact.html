@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화분기 실기 작업형 시뮬레이션 · 스마트 실험실</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', '"Noto Sans KR"', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        }
+      }
+    }
+  };
+</script>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-sub: #f1f5f9;
+    --border-c: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+  }
+  html.dark {
+    --bg-app: #0b1120;
+    --bg-card: #131c31;
+    --bg-sub: #1e293b;
+    --border-c: #334155;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    font-family: 'Inter', 'Noto Sans KR', system-ui, sans-serif;
+    overflow-x: hidden;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .lab-panel {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-c);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  }
+  html.dark .lab-panel {
+    box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+  }
+
+  /* 미니맵 스타일 */
+  .map-zone {
+    fill: var(--bg-sub);
+    stroke: #94a3b8;
+    stroke-width: 1.5;
+    transition: fill 0.3s, stroke 0.3s, stroke-width 0.3s;
+  }
+  .map-zone.hot {
+    fill: rgba(37, 99, 235, 0.16);
+    stroke: #2563eb;
+    stroke-width: 2.5;
+  }
+  html.dark .map-zone.hot {
+    fill: rgba(59, 130, 246, 0.25);
+    stroke: #60a5fa;
+  }
+  #meAvatar {
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #meAvatar.walking #meBody {
+    animation: avatarBob 0.28s infinite alternate;
+  }
+  @keyframes avatarBob {
+    to { transform: translateY(-3.5px); }
+  }
+
+  /* 기구/시약 카드 */
+  .item-card {
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--border-c);
+    border-radius: 12px;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+  .item-card:hover:not(.fixed-card) {
+    transform: translateY(-2px);
+    border-color: #3b82f6;
+    box-shadow: 0 6px 14px -3px rgba(37, 99, 235, 0.18);
+  }
+  .item-card.selected {
+    border-color: #2563eb;
+    background-color: rgba(37, 99, 235, 0.07);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.28);
+  }
+  html.dark .item-card.selected {
+    border-color: #60a5fa;
+    background-color: rgba(59, 130, 246, 0.18);
+  }
+  .item-card.sol-card {
+    border-color: rgba(245, 158, 11, 0.55);
+    background-color: rgba(254, 243, 199, 0.35);
+  }
+  html.dark .item-card.sol-card {
+    border-color: rgba(245, 158, 11, 0.5);
+    background-color: rgba(245, 158, 11, 0.1);
+  }
+  .item-card.sol-card.selected {
+    border-color: #d97706;
+    box-shadow: 0 8px 18px -4px rgba(245, 158, 11, 0.35);
+  }
+  .item-card.fixed-card {
+    border-style: dashed;
+    opacity: 0.72;
+    cursor: default;
+  }
+  .item-card.pop-in {
+    animation: cardPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes cardPop {
+    0% { transform: scale(0.65); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* 실험대 스테이지 & 애니메이션 */
+  .workbench-stage {
+    background: linear-gradient(180deg, rgba(241, 245, 249, 0.4) 0%, rgba(226, 232, 240, 0.55) 74%, #cbd5e1 74%, #94a3b8 75.5%, #e2e8f0 75.5%, #f1f5f9 100%);
+    border: 1px solid var(--border-c);
+    border-radius: 14px;
+  }
+  html.dark .workbench-stage {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.5) 0%, rgba(30, 41, 59, 0.75) 74%, #475569 74%, #64748b 75.5%, #1e293b 75.5%, #0f172a 100%);
+  }
+  .stage-item {
+    transform-origin: 50% 88%;
+    transition: transform 0.25s ease;
+  }
+  .anim-pour { animation: animPour 1.25s ease-in-out; }
+  @keyframes animPour {
+    35%, 65% { transform: rotate(-48deg) translateX(-10px) translateY(-6px); }
+  }
+  .anim-mix { animation: animMix 0.9s ease-in-out; }
+  @keyframes animMix {
+    20% { transform: rotate(-14deg); }
+    40% { transform: rotate(14deg); }
+    60% { transform: rotate(-10deg); }
+    80% { transform: rotate(8deg); }
+  }
+  .anim-flip { animation: animFlip 1.4s ease-in-out; }
+  @keyframes animFlip {
+    40%, 60% { transform: translateY(-28px) rotate(180deg); }
+  }
+  .anim-fill { animation: animFill 0.95s ease-out; }
+  @keyframes animFill {
+    30% { transform: translateY(-12px); }
+    65% { transform: translateY(0) scale(1.06); }
+  }
+  .anim-wait { animation: animWait 1.5s ease-in-out; }
+  @keyframes animWait {
+    50% { opacity: 0.45; transform: scale(0.95); }
+  }
+  .anim-squeeze { animation: animSqueeze 0.75s ease-in-out; }
+  @keyframes animSqueeze {
+    40% { transform: scaleX(1.14) scaleY(0.86); }
+  }
+  .shake-box { animation: shakeBox 0.36s ease-in-out; }
+  @keyframes shakeBox {
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* 커스텀 스크롤바 */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  html.dark ::-webkit-scrollbar-thumb { background: #475569; }
+</style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white">
+
+<!-- SVG 아이콘 스프라이트 (정밀 실험 기구 & 액체 색상 반영) -->
+<svg width="0" height="0" class="hidden" aria-hidden="true">
+  <defs>
+    <!-- 부피플라스크 (투명) -->
+    <symbol id="i-vf" viewBox="0 0 44 44">
+      <path d="M18 4h8M19 4v14c-7 2.2-10 6.5-10 12a13 9 0 0 0 26 0c0-5.5-3-9.8-10-12V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 28a11 7 0 0 0 22 0c0-2.5-1.2-4.6-3.5-6h-15c-2.3 1.4-3.5 3.5-3.5 6z" fill="#38bdf8" opacity="0.22"/>
+      <path d="M17.5 11h9" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <!-- 부피플라스크 (노란 발색 용액) -->
+    <symbol id="i-vf-yellow" viewBox="0 0 44 44">
+      <path d="M18 4h8M19 4v14c-7 2.2-10 6.5-10 12a13 9 0 0 0 26 0c0-5.5-3-9.8-10-12V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 28a11 7 0 0 0 22 0c0-2.8-1.5-5-4-6.3H15c-2.5 1.3-4 3.5-4 6.3z" fill="#eab308" opacity="0.65"/>
+      <path d="M17.5 11h9" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <!-- 비커 -->
+    <symbol id="i-bk" viewBox="0 0 44 44">
+      <path d="M9 8h4v27a2.5 2.5 0 0 0 2.5 2.5h15A2.5 2.5 0 0 0 33 35V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13 22h20v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 13 35V22z" fill="#38bdf8" opacity="0.2"/>
+      <path d="M16 15h5M16 21h6M16 27h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <!-- 홀피펫 -->
+    <symbol id="i-hp" viewBox="0 0 44 44">
+      <path d="M22 3v11M22 29v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="22" cy="21.5" rx="4.8" ry="7.5" fill="#38bdf8" fill-opacity="0.25" stroke="currentColor" stroke-width="2"/>
+      <path d="M18.5 8h7" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <!-- 메스피펫 -->
+    <symbol id="i-mp" viewBox="0 0 44 44">
+      <path d="M19.5 3h5v33l-2.5 5-2.5-5z" fill="#38bdf8" fill-opacity="0.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M19.5 9h2.5M19.5 14h2.5M19.5 19h2.5M19.5 24h2.5M19.5 29h2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <!-- 피펫필러 -->
+    <symbol id="i-fl" viewBox="0 0 44 44">
+      <circle cx="22" cy="14" r="9.5" fill="#f43f5e" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>
+      <path d="M19 23.5h6v15h-6z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="22" cy="7.5" r="1.7" fill="#e11d48"/>
+      <circle cx="27.5" cy="28.5" r="1.7" fill="#2563eb"/>
+      <circle cx="22" cy="34.5" r="1.7" fill="#10b981"/>
+    </symbol>
+    <!-- 시약병 -->
+    <symbol id="i-bt" viewBox="0 0 44 44">
+      <path d="M16 4h12v5l4.5 4.5v23a2.5 2.5 0 0 1-2.5 2.5H14a2.5 2.5 0 0 1-2.5-2.5v-23L16 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="15" y="19" width="14" height="11" rx="1.5" fill="#2563eb" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <!-- 메스실린더 -->
+    <symbol id="i-cy" viewBox="0 0 44 44">
+      <path d="M15 4h13M16.5 4v33M26.5 4v33M12 39h19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <rect x="16.5" y="21" width="10" height="16" fill="#38bdf8" opacity="0.22"/>
+      <path d="M16.5 11h4.5M16.5 17h4.5M16.5 23h4.5M16.5 29h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <!-- 전자저울 -->
+    <symbol id="i-bal" viewBox="0 0 44 44">
+      <rect x="5" y="28" width="34" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+      <ellipse cx="22" cy="23" rx="10" ry="3" fill="#94a3b8" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M22 26v2" stroke="currentColor" stroke-width="2"/>
+      <rect x="25" y="31" width="10" height="4" rx="1" fill="#10b981" fill-opacity="0.3" stroke="currentColor" stroke-width="1.3"/>
+      <path d="M5 7h34v21" fill="none" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1.4"/>
+    </symbol>
+    <!-- 큐벳 (노란 용액) -->
+    <symbol id="i-cu" viewBox="0 0 44 44">
+      <path d="M15 7h13v30H15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M15 17h13v20H15z" fill="#eab308" opacity="0.55"/>
+      <path d="M15 7l3.5-3.5h13L28 7M28 7v30l3.5-3.5v-30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <!-- 스퀴즈보틀 -->
+    <symbol id="i-sq" viewBox="0 0 44 44">
+      <path d="M14 15h16v22a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 14 37z" fill="#38bdf8" fill-opacity="0.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M17.5 15v-3.5h9V15M22 11.5V6.5l10-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <!-- 시약스푼 -->
+    <symbol id="i-sp" viewBox="0 0 44 44">
+      <ellipse cx="22" cy="10" rx="5.5" ry="6.5" fill="#94a3b8" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/>
+      <path d="M22 16.5v23" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <!-- 유산지 -->
+    <symbol id="i-pa" viewBox="0 0 44 44">
+      <path d="M22 6l16 16-16 16L6 22z" fill="#f8fafc" fill-opacity="0.4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M22 6v32M6 22h32" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>
+    </symbol>
+    <!-- 스포이드 -->
+    <symbol id="i-dr" viewBox="0 0 44 44">
+      <rect x="16.5" y="4" width="11" height="11" rx="5" fill="#f43f5e" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
+      <path d="M19.5 15h5v19l-2.5 5-2.5-5z" fill="#eab308" fill-opacity="0.3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <!-- 유리막대 -->
+    <symbol id="i-rod" viewBox="0 0 44 44">
+      <path d="M11 36L33 7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+    </symbol>
+    <!-- 킴테크 -->
+    <symbol id="i-ti" viewBox="0 0 44 44">
+      <rect x="6" y="19" width="32" height="18" rx="2" fill="#10b981" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>
+      <path d="M16 19c0-6.5 2.5-11 6-13 3.5 2 6 6.5 6 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <!-- 폐시약비커 -->
+    <symbol id="i-wa" viewBox="0 0 44 44">
+      <path d="M9 8h4v27a2.5 2.5 0 0 0 2.5 2.5h15A2.5 2.5 0 0 0 33 35V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M18 19l10 10M28 19L18 29" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <!-- 플라스크 세트 (투명) -->
+    <symbol id="i-set" viewBox="0 0 44 44">
+      <g fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M7 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M19 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M31 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M8 33h28" stroke-dasharray="2.5 3"/>
+      </g>
+    </symbol>
+    <!-- 플라스크 세트 (노란색 발색 완료) -->
+    <symbol id="i-set-yellow" viewBox="0 0 44 44">
+      <circle cx="10.8" cy="22.5" r="4.2" fill="#fef08a" opacity="0.6"/>
+      <circle cx="22.8" cy="22.5" r="4.2" fill="#facc15" opacity="0.7"/>
+      <circle cx="34.8" cy="22.5" r="4.2" fill="#eab308" opacity="0.85"/>
+      <g fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M7 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M19 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M31 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M8 33h28" stroke-dasharray="2.5 3"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 상단 헤더 & 타임라인 -->
+<header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+  <div class="max-w-[1380px] mx-auto px-3 sm:px-6 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- 타이틀 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-600/30 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v6.5L5.2 17.8A2 2 0 006.9 21h10.2a2 2 0 001.7-3.2L14 9.5V3"/>
+            <path stroke-linecap="round" d="M7.5 15h9" stroke="#facc15" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">화분기 실기 작업형 시뮬레이션</h1>
+            <span class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/50">인산염(P₂O₅) 바나도몰리브덴산법</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">전처리 · 표준용액 조제 · 발색 반응 · UV-VIS 측정 · 검량선 및 오차율 채점</p>
+        </div>
+      </div>
+
+      <!-- 상태 뱃지 & 액션 버튼 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+          <span class="text-slate-500 dark:text-slate-400">경과</span>
+          <span id="timerTxt" class="font-mono font-bold text-slate-800 dark:text-slate-200">00:00</span>
+          <span class="text-slate-300 dark:text-slate-600">|</span>
+          <span id="missTxt" class="text-rose-600 dark:text-rose-400 font-bold">실수 0번</span>
+        </div>
+
+        <button id="btnGuide" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 transition">
+          사용법 가이드
+        </button>
+        <button id="btnPractice" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 transition flex items-center gap-1">
+          <span>피펫·저울 연습실</span>
+        </button>
+        <button id="btnReset" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="처음부터 다시">
+          초기화
+        </button>
+        <button id="btnTheme" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="다크 모드 전환" title="테마 전환">
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 진행률 바 & 15단계 타임라인 -->
+    <div class="mt-3">
+      <div class="flex items-center gap-3 mb-2">
+        <div class="flex-1 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="barFill" class="h-full bg-gradient-to-r from-blue-600 to-indigo-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+        <span id="progTxt" class="text-xs font-bold font-mono text-blue-600 dark:text-blue-400 whitespace-nowrap">0 / 14 단계</span>
+      </div>
+      <ol id="stepNav" class="grid grid-cols-5 lg:grid-cols-15 gap-1.5 text-center" aria-label="실험 단계 타임라인"></ol>
+    </div>
+  </div>
+</header>
+
+<!-- 메인 워크스페이스 (2단 반응형 그리드) -->
+<main class="max-w-[1380px] mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+  <!-- 좌측 패널 (5칸): 시험장 동선 미니맵 + 기구·시약 인벤토리 -->
+  <div class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-[136px]">
+
+    <!-- 시험장 평면도 미니맵 -->
+    <section id="mapQ" class="lab-panel p-4">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+          <h2 class="font-bold text-base">시험장 동선 미니맵</h2>
+        </div>
+        <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">수험번호 3번 실험대</span>
+      </div>
+
+      <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-1.5">
+        <svg class="w-full h-auto block select-none" viewBox="0 0 600 320" role="img" aria-label="화학분석기사 실기 시험장 약도">
+          <rect x="4" y="4" width="592" height="312" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="2"/>
+          <!-- 저울대 · 시약대 -->
+          <rect class="map-zone" data-z="bal" x="16" y="16" width="184" height="44" rx="6"/>
+          <text x="108" y="43" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="700">저울대 · 시약대</text>
+          <!-- 감독관석 -->
+          <rect class="map-zone" x="214" y="16" width="186" height="44" rx="6"/>
+          <text x="307" y="43" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="600" opacity="0.8">감독관석</text>
+          <!-- 대기장소 -->
+          <rect class="map-zone" x="516" y="16" width="68" height="46" rx="6"/>
+          <text x="550" y="43" text-anchor="middle" fill="currentColor" font-size="11.5" opacity="0.7">대기장소</text>
+          <!-- UV-VIS -->
+          <rect class="map-zone" data-z="uv" x="524" y="76" width="60" height="84" rx="6"/>
+          <text x="554" y="114" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">UV</text>
+          <text x="554" y="132" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">VIS</text>
+          <!-- 실험대 1~4 -->
+          <rect class="map-zone" data-z="seat" x="58" y="88" width="262" height="72" rx="6"/>
+          <rect x="190" y="125" width="128" height="33" rx="4" fill="#2563eb" fill-opacity="0.18"/>
+          <path d="M189 88v72M58 124h262" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="3 3"/>
+          <text x="123" y="112" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">2번</text>
+          <text x="254" y="112" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">1번</text>
+          <text x="123" y="147" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">4번</text>
+          <text x="254" y="147" text-anchor="middle" fill="#2563eb" font-size="13.5" font-weight="800">3번 (내 자리)</text>
+          <!-- 실험대 5~8 -->
+          <rect class="map-zone" x="58" y="216" width="262" height="72" rx="6"/>
+          <path d="M189 216v72M58 252h262" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="3 3"/>
+          <text x="123" y="240" text-anchor="middle" fill="currentColor" font-size="13" opacity="0.7">6번</text>
+          <text x="254" y="240" text-anchor="middle" fill="currentColor" font-size="13" opacity="0.7">5번</text>
+          <text x="123" y="275" text-anchor="middle" fill="currentColor" font-size="13" opacity="0.7">8번</text>
+          <text x="254" y="275" text-anchor="middle" fill="currentColor" font-size="13" opacity="0.7">7번</text>
+          <!-- 개수대 & 증류수(DW) -->
+          <rect class="map-zone" data-z="sink" x="336" y="88" width="46" height="72" rx="6"/>
+          <text x="359" y="128" text-anchor="middle" fill="currentColor" font-size="11.5" opacity="0.8">개수대</text>
+          <rect class="map-zone" x="336" y="216" width="46" height="72" rx="6"/>
+          <text x="359" y="256" text-anchor="middle" fill="currentColor" font-size="11.5" opacity="0.8">개수대</text>
+          <circle class="map-zone" cx="416" cy="124" r="17"/>
+          <text x="416" y="128" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">DW</text>
+          <circle class="map-zone" cx="416" cy="252" r="17"/>
+          <text x="416" y="256" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">DW</text>
+          <!-- 흄후드 -->
+          <rect class="map-zone" data-z="hood" x="516" y="182" width="68" height="122" rx="6"/>
+          <text x="550" y="240" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">후드</text>
+          <text x="550" y="258" text-anchor="middle" fill="#e11d48" font-size="11" font-weight="600">질산·염산</text>
+          <!-- 캐릭터 아바타 -->
+          <g id="meAvatar" style="transform:translate(254px,196px)">
+            <g id="meBody">
+              <ellipse cx="0" cy="3" rx="13" ry="4.5" fill="rgba(15,23,42,0.22)"/>
+              <path d="M-10 0c0-14 4.5-21 10-21s10 7 10 21z" fill="#2563eb"/>
+              <circle cx="0" cy="-28" r="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="-2.5" cy="-29" r="1.2" fill="#0f172a"/>
+              <circle cx="2.5" cy="-29" r="1.2" fill="#0f172a"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <p id="whereTxt" class="mt-2 text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5"></p>
+    </section>
+
+    <!-- 기구 · 시약 · 용액 인벤토리 트레이 -->
+    <section id="trayQ" class="lab-panel p-4 flex flex-col">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-bold text-base">기구 · 시약 트레이</h2>
+        <span class="text-xs text-slate-500 dark:text-slate-400">카드를 클릭해 실험대에 올리세요</span>
+      </div>
+
+      <!-- 카테고리 필터 탭 -->
+      <div class="flex gap-1.5 mb-3 overflow-x-auto pb-1 text-xs font-semibold" id="trayTabs">
+        <button data-cat="all" class="tray-cat-btn px-2.5 py-1.5 rounded-lg bg-blue-600 text-white">전체 보기</button>
+        <button data-cat="tools" class="tray-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">기구 (13)</button>
+        <button data-cat="reag" class="tray-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">시약 (6)</button>
+        <button data-cat="sol" class="tray-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">제조 용액 <span id="solCountBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px]">0</span></button>
+        <button data-cat="fix" class="tray-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">고정 기구</button>
+      </div>
+
+      <div class="overflow-y-auto max-h-[430px] pr-1 space-y-4" id="trayScroll">
+        <div data-sec="sol">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-1.5">
+            <span>내가 만든 용액</span>
+            <span class="h-px flex-1 bg-amber-200 dark:bg-amber-900/50"></span>
+          </h3>
+          <p id="solEmpty" class="text-xs text-slate-400 py-2 px-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700">아직 제조된 용액이 없습니다. 단계를 완료하면 이곳에 생성됩니다.</p>
+          <div id="gSol" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div data-sec="tools">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1.5">
+            <span>초자 및 실험 기구</span>
+            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></span>
+          </h3>
+          <div id="gTools" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div data-sec="reag">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1.5">
+            <span>시약병</span>
+            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></span>
+          </h3>
+          <div id="gReag" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div data-sec="fix">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1.5">
+            <span>구역별 고정 기구</span>
+            <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mb-2">해당 구역(저울대·후드·실험대)으로 이동하면 실험대에 자동 배치됩니다.</p>
+          <div id="gFix" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 우측 패널 (7칸): 현재 단계 미션 카드 + 실험대 / 답안지 -->
+  <div class="lg:col-span-7 flex flex-col gap-5">
+
+    <!-- 현재 단계 미션 카드 -->
+    <section id="stepQ" class="lab-panel p-5 sm:p-6 relative overflow-hidden" aria-live="polite">
+      <!-- 동적 렌더링 -->
+    </section>
+
+    <!-- 실험대 & 답안지 패널 -->
+    <section id="benchQ" class="lab-panel p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+        <div class="flex gap-2" role="tablist">
+          <button id="tBench" role="tab" aria-selected="true" class="px-4 py-2 rounded-xl text-sm font-bold transition bg-blue-600 text-white shadow-sm">
+            디지털 실험대
+          </button>
+          <button id="tSheet" role="tab" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1.5">
+            <span>결과 답안지 · 검량선</span>
+            <span id="sheetBadge" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+        </div>
+        <span id="stationTag" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">위치: 3번 자리 앞</span>
+      </div>
+
+      <!-- 실험대 탭 뷰 -->
+      <div id="pBench">
+        <div id="stage" class="workbench-stage relative min-h-[235px] flex items-end justify-center flex-wrap gap-3 sm:gap-5 px-4 pt-6 pb-11">
+          <!-- 동적 기구 배치 -->
+        </div>
+        <div id="benchCtl" class="mt-4"></div>
+      </div>
+
+      <!-- 답안지 탭 뷰 -->
+      <div id="pSheet" hidden class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/50 rounded-xl p-3">
+          <p id="sheetWait" class="text-xs sm:text-sm text-blue-800 dark:text-blue-200 font-medium">
+            흡광도는 마지막 14단계(큐벳 측정) 완료 시 자동 입력됩니다. 보유한 실측값을 직접 입력해 계산 연습도 가능합니다.
+          </p>
+          <div class="flex items-center gap-2 text-sm font-bold">
+            <label for="massIn" class="whitespace-nowrap">미지시료 질량 <span class="font-mono text-blue-600 dark:text-blue-400">x</span> =</label>
+            <input id="massIn" type="number" step="0.0001" min="0.01" inputmode="decimal" placeholder="0.2500" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-mono text-right focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <span>g</span>
+          </div>
+        </div>
+
+        <!-- 흡광도 데이터 테이블 -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-2.5 px-4 text-left">시료 구분</th>
+                <th class="py-2.5 px-4 text-right">표준 농도 (ppm, P₂O₅)</th>
+                <th class="py-2.5 px-4 text-right">흡광도 (Abs, 470 nm)</th>
+              </tr>
+            </thead>
+            <tbody id="absBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+          </table>
+        </div>
+
+        <!-- 6개 계산 항목 입력 폼 -->
+        <div id="ans" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+        <!-- 실시간 SVG 검량선 그래프 -->
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">검량선 (Calibration Curve) 실시간 시각화</span>
+            <span class="text-[11px] text-slate-400">파랑: 표준용액 · 분홍: 미지시료</span>
+          </div>
+          <div id="fig" class="relative w-full h-[300px]">
+            <svg id="chart" class="w-full h-full block" role="img" aria-label="검량선 그래프"></svg>
+          </div>
+        </div>
+
+        <!-- 공식 보기 아코디언 -->
+        <details class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-3.5 text-xs sm:text-sm bg-slate-50/60 dark:bg-slate-800/40">
+          <summary class="font-bold cursor-pointer text-slate-700 dark:text-slate-200 select-none">계산 공식 및 수식 입력 도움말 보기</summary>
+          <div class="mt-3 space-y-1.5 text-slate-600 dark:text-slate-300 font-mono text-xs sm:text-[13px] leading-relaxed">
+            <p>• 기울기 m = (nΣxy − ΣxΣy) ÷ (nΣx² − (Σx)²)</p>
+            <p>• 절편 b = (Σx²Σy − ΣxΣxy) ÷ (nΣx² − (Σx)²)</p>
+            <p>• 상관계수 r = (nΣxy − ΣxΣy) ÷ √((nΣx² − (Σx)²)(nΣy² − (Σy)²))</p>
+            <p>• 미지시료 농도 C (ppm) = (미지시료 흡광도 − b) ÷ m</p>
+            <p>• 인산(P₂O₅) 함량 (%) = C × (100 ÷ 5) × 1 L ÷ 1000 ÷ x × 100</p>
+            <p>• 오차율 (%) = |측정 함량 − 61.70| ÷ 61.70 × 100 <span class="font-sans text-slate-400">(이론 인산 함량: 61.70%)</span></p>
+            <p class="font-sans text-blue-600 dark:text-blue-400 pt-1">💡 입력칸에 숫자 대신 수식을 바로 넣을 수 있습니다. 예: <code>(0.195-0.004)/0.0285</code>, <code>sqrt(2)</code>, <code>2^3</code></p>
+          </div>
+        </details>
+
+        <!-- 채점 버튼 & 결과 박스 -->
+        <div class="flex flex-wrap gap-2.5">
+          <button id="grade" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+            답안지 채점하기
+          </button>
+          <button id="reveal" class="px-4 py-2.5 rounded-xl font-bold text-sm border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            모범 정답 채우기
+          </button>
+        </div>
+        <div id="score" class="hidden rounded-xl p-4 border"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- 푸터 안내 -->
+<footer class="max-w-[1380px] mx-auto px-4 sm:px-6 pb-20 lg:pb-8 text-xs text-slate-400">
+  개인 학습 정리를 바탕으로 제작된 화학분석기사 실기 작업형 시뮬레이션입니다. 실제 국가기술자격 공개문제의 시약 조제량 및 세부 지침을 반드시 병행 확인하세요. 흡광도 데이터는 실험 오차를 모사한 가상 수치입니다.
+</footer>
+
+<!-- 모바일 하단 고정 독 (Dock) -->
+<div id="dock" class="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-4 py-2.5 hidden items-center justify-between gap-2 shadow-lg">
+  <span id="dockTxt" class="text-xs font-bold text-slate-600 dark:text-slate-300">실험대에 0개 선택됨</span>
+  <div class="flex items-center gap-2">
+    <button id="dHint" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600">힌트</button>
+    <button id="dCheck" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">선택 확인</button>
+  </div>
+</div>
+
+<!-- 모달 1: 사용법 가이드 -->
+<div id="modalGuide" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+  <div class="lab-panel max-w-lg w-full p-6 relative animate-[cardPop_0.25s_ease-out]">
+    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+      <h3 class="text-lg font-extrabold">시뮬레이션 사용법 (30초 요약)</h3>
+      <button class="close-modal p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="닫기">✕</button>
+    </div>
+    <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+      <p>화학분석기사 실기 작업형 <b>인산염 흡광광도법(바나도몰리브덴산법)</b> 전 과정을 14단계로 연습합니다.</p>
+      <ol class="list-decimal pl-5 space-y-2">
+        <li><b>미션 확인:</b> 상단 미션 카드의 쉬운 설명과 <span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 font-bold text-xs">할 일</span>을 먼저 읽으세요.</li>
+        <li><b>기구·시약 선택 단계:</b> 좌측 트레이에서 필요한 카드를 눌러 실험대에 올린 뒤 <b>[확인]</b>을 누릅니다. (구역별 고정 기구는 자동 배치됩니다.)</li>
+        <li><b>동작 순서 맞추기 단계:</b> 실험대 아래에 제시된 조작 버튼을 올바른 실험 순서대로 클릭하세요.</li>
+        <li><b>전자저울 계량 단계:</b> 목표 질량을 입력하고 <b>TARE(영점)</b>를 누른 뒤 스푼 버튼으로 정밀하게 무게를 맞춥니다.</li>
+        <li><b>답안지 작성 및 채점:</b> 모든 실험이 끝나면 <b>[결과 답안지 · 검량선]</b> 탭에서 회귀직선과 오차율을 계산해 채점받으세요.</li>
+      </ol>
+    </div>
+    <div class="mt-5 flex justify-end">
+      <button class="close-modal px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">실험 시작하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 모달 2: 피펫 · 저울 단독 연습실 -->
+<div id="modalPractice" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+  <div class="lab-panel max-w-2xl w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto relative">
+    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+      <div>
+        <h3 class="text-lg font-extrabold">기초 조작 단독 연습실</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">본 실험 전 피펫필러 메니스커스 눈금 맞추기와 전자저울 계량을 자유롭게 연습하세요.</p>
+      </div>
+      <button class="close-modal p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="닫기">✕</button>
+    </div>
+
+    <!-- 연습실 서브 탭 -->
+    <div class="flex gap-2 mb-4">
+      <button id="pTabPip" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white">피펫필러 · 메니스커스 연습</button>
+      <button id="pTabBal" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전자저울 자유 계량</button>
+    </div>
+
+    <!-- 피펫 연습 패널 -->
+    <div id="pViewPip" class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+      <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 flex flex-col items-center">
+        <svg id="pipSvg" viewBox="0 0 160 280" class="w-40 h-64 select-none">
+          <!-- 피펫필러 고무구 -->
+          <path id="pipBulb" d="M80 18c-16 0-26 12-26 26 0 11 7 20 16 23v14h20V67c9-3 16-12 16-23 0-14-10-26-26-26z" fill="#f43f5e" fill-opacity="0.85" stroke="#0f172a" stroke-width="2" style="transform-origin:80px 45px;transition:transform 0.2s"/>
+          <text x="80" y="48" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">A · S · E</text>
+          <!-- 유리관 상단 -->
+          <rect x="72" y="81" width="16" height="175" fill="none" stroke="currentColor" stroke-width="2"/>
+          <!-- 액체 기둥 -->
+          <clipPath id="pipClip"><rect x="73" y="82" width="14" height="173"/></clipPath>
+          <g clip-path="url(#pipClip)">
+            <rect id="pipLiqRect" x="72" y="256" width="16" height="200" fill="#38bdf8" fill-opacity="0.55"/>
+            <!-- 오목 메니스커스 곡선 -->
+            <path id="pipMeniscus" d="M72 256 Q80 261 88 256" fill="none" stroke="#0284c7" stroke-width="2"/>
+          </g>
+          <!-- 0.00 mL 표선 (y = 135) -->
+          <line x1="60" y1="135" x2="100" y2="135" stroke="#e11d48" stroke-width="2"/>
+          <text x="105" y="139" fill="#e11d48" font-size="11" font-weight="800">표선 (0.00)</text>
+          <!-- 보조 눈금 -->
+          <line x1="72" y1="165" x2="80" y2="165" stroke="currentColor" stroke-width="1.2"/>
+          <line x1="72" y1="195" x2="80" y2="195" stroke="currentColor" stroke-width="1.2"/>
+          <line x1="72" y1="225" x2="80" y2="225" stroke="currentColor" stroke-width="1.2"/>
+          <!-- 팁 -->
+          <path d="M72 256l8 20 8-20" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span class="text-[11px] text-slate-500 mt-1">빨간 표선에 메니스커스의 <b>가장 아랫부분</b>을 맞추세요</span>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50 text-xs space-y-1">
+          <p class="font-bold text-blue-800 dark:text-blue-200">피펫필러 조작 순서</p>
+          <p>1. <b>[A] Air:</b> 버튼을 눌러 고무구의 공기를 뺍니다.</p>
+          <p>2. <b>[S] Suction:</b> 길게 눌러 용액을 표선 위까지 빨아올립니다.</p>
+          <p>3. <b>[E] Empty:</b> 살짝씩 눌러 액면의 아랫면을 빨간 표선에 맞춥니다.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btnPipA" class="py-3 rounded-xl font-extrabold text-sm bg-rose-600 hover:bg-rose-700 text-white shadow-sm">A (공기빼기)</button>
+          <button id="btnPipS" class="py-3 rounded-xl font-extrabold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-sm select-none">S (흡입 ↑)</button>
+          <button id="btnPipE" class="py-3 rounded-xl font-extrabold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm select-none">E (배출 ↓)</button>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btnPipCheck" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900">눈금 판정하기</button>
+          <button id="btnPipReset" class="px-3.5 py-2.5 rounded-xl font-bold text-xs border border-slate-300 dark:border-slate-600">초기화</button>
+        </div>
+        <p id="pipResult" class="text-xs font-bold min-h-[20px]"></p>
+      </div>
+    </div>
+
+    <!-- 저울 자유 연습 패널 -->
+    <div id="pViewBal" hidden class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-slate-900 text-emerald-400 font-mono">
+        <div>
+          <div class="text-[11px] text-slate-400">ANALYTICAL BALANCE (0.1 mg)</div>
+          <div id="pBalReadout" class="text-3xl font-bold tracking-wider">0.2731 g</div>
+        </div>
+        <div class="text-right text-xs">
+          <span class="text-slate-400">목표 질량 설정:</span>
+          <div class="flex items-center gap-1 mt-1">
+            <input id="pBalTarget" type="number" step="0.0001" value="1.9369" class="w-24 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-white text-right">
+            <span>g</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button data-d="tare" class="p-bal-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">TARE (영점)</button>
+        <button data-d="4.5" class="p-bal-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600">푹 (+약 4.5 g)</button>
+        <button data-d="1" class="p-bal-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600">듬뿍 (+약 1 g)</button>
+        <button data-d="0.1" class="p-bal-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600">한 스푼 (+약 0.1 g)</button>
+        <button data-d="0.01" class="p-bal-btn px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600">톡 (+약 0.01 g)</button>
+        <button data-d="-0.01" class="p-bal-btn px-3 py-2 rounded-xl text-xs font-bold border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400">덜기 (−0.01 g)</button>
+        <button data-d="-0.001" class="p-bal-btn px-3 py-2 rounded-xl text-xs font-bold border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400">조금 덜기 (−0.001 g)</button>
+      </div>
+      <div class="flex items-center justify-between">
+        <button id="pBalCheck" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">목표 오차(±0.0005 g) 판정</button>
+        <span id="pBalMsg" class="text-xs font-bold"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ==================== 1. 마스터 데이터 정의 ==================== */
+  const FIXED = [
+    ['balance', '전자저울', '저울대 고정', 'bal'],
+    ['paper', '유산지', '저울대 고정', 'pa'],
+    ['spoon', '시약스푼', '저울대 고정', 'sp'],
+    ['wasteR', '폐시약비커', '저울대 고정', 'wa'],
+    ['cyl', '메스실린더', '후드 고정', 'cy'],
+    ['squeeze', '스퀴즈보틀', '실험대 고정 · 증류수', 'sq'],
+    ['kim', '킴테크', '실험대 고정 · 닦는 휴지', 'ti']
+  ];
+
+  const TOOLS = [
+    ['rod', '유리막대', '교반용', 'rod'],
+    ['b250', '250 mL 비커', '폐액비커 겸용', 'bk'],
+    ['b800', '800 mL 비커', '증류수 담기', 'bk'],
+    ['f1000', '부피플라스크', '1000 mL × 2', 'vf'],
+    ['f500', '부피플라스크', '500 mL', 'vf'],
+    ['f100', '부피플라스크', '100 mL × 6', 'vf'],
+    ['hp5', '홀피펫', '5 mL', 'hp'],
+    ['hp10', '홀피펫', '10 mL', 'hp'],
+    ['mp10', '메스피펫', '10 mL', 'mp'],
+    ['mp20', '메스피펫', '20 mL', 'mp'],
+    ['filler', '피펫필러', 'A · S · E', 'fl'],
+    ['dropper', '스포이드', '큐벳 주입용', 'dr'],
+    ['cuv', '큐벳', '× 5 (석영/유리)', 'cu']
+  ];
+
+  const REAG = [
+    ['mo', '몰리브덴산암모늄', '(NH₄)₆Mo₇O₂₄·4H₂O', 'bt'],
+    ['va', '메타바나드산암모늄', 'NH₄VO₃', 'bt'],
+    ['kh', '인산이수소칼륨', 'KH₂PO₄ (표준)', 'bt'],
+    ['unk', '미지시료', 'NH₄H₂PO₄', 'bt'],
+    ['hno3', '질산', 'HNO₃ (후드 안)', 'bt'],
+    ['hcl', '염산', 'HCl (후드 안)', 'bt']
+  ];
+
+  const SOLS = {
+    solA: ['발색시약 A', '500 mL', 'vf-yellow'],
+    s1000: ['표준용액', '1000 ppm', 'vf'],
+    sC1: ['미지용액 C-1', '1000 mL', 'vf'],
+    sC2: ['희석 미지 C-2', '100 mL', 'vf'],
+    s100: ['표준용액', '100 ppm', 'vf'],
+    stds: ['blank·5·10·15', 'ppm 4개', 'set'],
+    sD: ['측정용 용액', '5개 발색 완료', 'set-yellow']
+  };
+
+  const LOC = {
+    seat: [254, 196, '3번 실험대 (내 자리)'],
+    bal: [108, 84, '저울대 · 시약대'],
+    hood: [488, 255, '흄후드 (질산·염산)'],
+    uv: [488, 122, 'UV-VIS 분광광도계 (감독관 측정)'],
+    sink: [368, 196, '개수대']
+  };
+
+  const STEPS = [
+    {
+      code: '기본기', title: '저울 사용 순서', loc: ['bal'],
+      easy: '정밀 무게 계량은 모든 분석 실험의 출발점입니다. 올바른 저울 조작 순서부터 익혀 봅시다.',
+      how: '실험대 아래에 제시된 동작 버튼을 올바른 순서대로 클릭해 보세요.',
+      type: 'order', bench: ['balance', 'paper', 'spoon'], main: 'balance',
+      acts: [
+        ['유산지를 두 번 접었다 펴서 저울에 올린다', 'paper'],
+        ['문을 닫고 TARE를 눌러 0으로 맞춘다', 'tare'],
+        ['시약스푼으로 시약을 조금씩 덜어 올린다', 'weigh'],
+        ['문을 닫고 값을 확인한다 (목표값 ±0.0005 g)', 'ok']
+      ],
+      tip: '유산지째로 영점(TARE)을 맞춰야 순수 시약 무게만 잴 수 있습니다. 기류에 의해 숫자가 흔들리므로 읽을 땐 반드시 방풍문을 닫으세요.'
+    },
+    {
+      code: 'A-1', title: '몰리브덴산암모늄 녹이기', loc: ['bal', 'seat'],
+      easy: '인과 반응해 노란색을 띠는 바나도몰리브덴산 발색시약의 첫 번째 주재료를 물에 녹이는 단계입니다.',
+      how: '몰리브덴산암모늄 13.50 g을 달아 250 mL 비커에 넣고, 증류수 약 150 mL를 부어 유리막대로 저어 녹이세요.',
+      type: 'pick', req: ['mo', 'b250', 'rod'], ok: ['b800'],
+      weigh: ['mo', '13.50'], main: 'b250', anim: 'mix', msg: '유리막대로 저어 녹이는 중',
+      tip: '다 녹인 용액은 A-3에서 500 mL 부피플라스크로 옮깁니다. 비워진 250 mL 비커는 이후 폐액비커로 활용합니다.'
+    },
+    {
+      code: 'A-2', title: '메타바나드산암모늄 녹이기', loc: ['bal', 'seat'],
+      easy: '발색시약의 두 번째 재료입니다. 비커가 아닌 500 mL 부피플라스크에 직접 넣고 녹입니다.',
+      how: '메타바나드산암모늄 0.56 g을 달아 500 mL 부피플라스크에 넣고 증류수 약 150 mL를 넣어 흔들어 녹이세요.',
+      type: 'pick', req: ['va', 'f500'], ok: ['b800'],
+      weigh: ['va', '0.56'], main: 'f500', anim: 'mix', msg: '플라스크를 흔들어 용해 중',
+      tip: '시약을 투입한 뒤 플라스크 목 안쪽에 묻은 가루는 스퀴즈보틀 증류수로 깨끗이 씻어 내리세요.'
+    },
+    {
+      code: 'A-2', title: '후드에서 질산 넣기', loc: ['hood'],
+      easy: '진한 질산은 유해 증기와 자극성 냄새가 강하므로 배기 장치가 가동되는 흄후드 안에서만 취급합니다.',
+      how: '500 mL 부피플라스크를 들고 후드로 이동해, 메스실린더로 질산 25 mL를 재어 천천히 넣고 이어서 질산 100 mL를 더 넣으세요.',
+      type: 'pick', req: ['hno3', 'f500'], ok: [], main: 'cyl', anim: 'pour', msg: '후드 안에서 질산 투입 중',
+      calc: ['이 단계에서 넣은 질산은 모두 몇 mL일까요?', 125, 'mL'],
+      tip: '강산은 발열에 주의하며 천천히 가합니다. 안전상 질산 시약병을 후드 밖으로 들고 나오지 않습니다.'
+    },
+    {
+      code: 'A-3', title: '발색시약 완성', loc: ['seat'],
+      easy: '앞선 두 용액을 하나로 합쳐 500 mL 표선까지 채워 발색시약 A를 완성합니다.',
+      how: '실험대의 동작 버튼을 순서대로 눌러 발색시약 A(500 mL)를 조제하세요.',
+      type: 'order', bench: ['b250', 'f500', 'squeeze'], main: 'f500',
+      acts: [
+        ['A-1 몰리브덴 용액을 A-2 부피플라스크에 붓는다', 'pour:b250'],
+        ['빈 비커를 증류수로 헹궈 그 물도 플라스크에 넣는다', 'pour:squeeze'],
+        ['증류수로 표선까지 채운다', 'fill'],
+        ['마개를 막고 위아래로 뒤집어 섞는다', 'flip']
+      ],
+      give: 'solA',
+      tip: '표선은 반드시 눈높이를 수평으로 맞추고, 오목하게 휜 액면(메니스커스)의 가장 아랫부분이 표선에 닿도록 맞춥니다.'
+    },
+    {
+      code: 'B-1', title: '1000 ppm 표준용액 만들기', loc: ['bal', 'seat'],
+      easy: '정확한 농도를 아는 인(P₂O₅) 기준 용액입니다. 이를 묽혀 검량선의 기준점을 만듭니다.',
+      how: '1000 mL 부피플라스크에 인산이수소칼륨(KH₂PO₄) 1.9369 g을 정확히 달아 넣고 증류수로 녹인 뒤 표선까지 채워 섞으세요.',
+      type: 'pick', req: ['kh', 'f1000'], ok: ['b800'],
+      weigh: ['kh', '1.9369'], main: 'f1000', anim: 'flip', msg: '1000 ppm 표준원액 균질화',
+      give: 's1000',
+      tip: '1.9369 g은 시약 순도(99%)를 보정해 계산한 질량으로, 1000 mL로 정용하면 P₂O₅ 기준 정확히 1000 ppm이 됩니다.'
+    },
+    {
+      code: 'C-1', title: '미지시료 녹이기', loc: ['bal', 'hood', 'seat'],
+      easy: '미지시료는 인산이수소암모늄(NH₄H₂PO₄)입니다. 정확히 계량해 산 분해 후 1000 mL로 정용합니다.',
+      how: '감독관이 부여한 공시량(0.2~0.3 g)만큼 미지시료를 정확히 달아 1000 mL 부피플라스크에 넣고 증류수로 녹입니다. 후드에서 염산 30 mL와 질산 10 mL를 넣고 표선까지 채워 섞으세요.',
+      type: 'pick', req: ['unk', 'f1000', 'hcl', 'hno3'], ok: ['b800'],
+      weigh: ['unk', null], main: 'f1000', anim: 'flip', msg: '미지용액 C-1 전처리 완료',
+      give: 'sC1',
+      tip: '실제 계량한 미지시료 질량(소수점 넷째 자리)은 답안지 계산에 필수입니다. 계량 완료 시 답안지에 자동 기록됩니다.'
+    },
+    {
+      code: '피펫', title: '피펫필러 다루기', loc: ['seat'],
+      easy: '고무구 피펫필러의 A, S, E 세 밸브 조작법을 익힙니다. 상단 [피펫·저울 연습실]에서 직접 메니스커스를 맞춰볼 수도 있습니다.',
+      how: '용액을 피펫으로 정확히 분취하는 동작을 순서대로 클릭하세요.',
+      type: 'order', bench: ['filler', 'hp10', 'b250'], main: 'filler',
+      acts: [
+        ['A를 누르고 고무구를 쥐어 공기를 뺀다', 'squeeze'],
+        ['피펫 끝을 용액에 담그고 S를 눌러 표선 위까지 빨아올린다', 'fill:hp10'],
+        ['E를 살살 눌러 액면을 표선에 맞춘다', 'squeeze'],
+        ['받을 용기로 옮겨 E를 눌러 용액을 내보낸다', 'pour:hp10']
+      ],
+      tip: 'A = Air(공기 배출), S = Suction(용액 흡입), E = Empty(용액 배출)로 기억하면 헷갈리지 않습니다.'
+    },
+    {
+      code: 'C-2', title: '미지용액 묽히기', loc: ['seat'],
+      easy: '미지용액 C-1은 농도가 진하므로 흡광도 측정 범위에 들어오도록 20배 희석합니다.',
+      how: '5 mL 홀피펫을 미지용액(C-1)으로 공세척한 뒤, 100 mL 부피플라스크에 5 mL를 정확히 분취하고 증류수 약 50 mL를 넣어 두세요.',
+      type: 'pick', req: ['hp5', 'filler', 'f100', 'b250', 'sC1'], ok: [],
+      main: 'hp5', anim: 'pour', msg: '공세척 2회 후 정확히 5 mL 분취',
+      give: 'sC2', calc: ['5 mL를 나중에 100 mL로 채우면 몇 배로 묽어질까요?', 20, '배'],
+      tip: '공세척: 분취할 용액을 피펫에 소량 빨아올려 내벽을 적신 뒤 폐액비커에 버리는 과정을 2회 반복해 농도 희석을 방지합니다.'
+    },
+    {
+      code: 'B-2', title: '100 ppm으로 묽히기', loc: ['seat'],
+      easy: '1000 ppm 표준원액을 10배 희석해 검량선 조제용 100 ppm 표준용액을 만듭니다.',
+      how: '10 mL 홀피펫을 1000 ppm 용액으로 공세척한 뒤, 100 mL 부피플라스크에 10 mL를 넣고 증류수로 표선까지 채워 섞으세요.',
+      type: 'pick', req: ['hp10', 'filler', 'f100', 'b250', 's1000'], ok: [],
+      main: 'hp10', anim: 'pour', msg: '1000 ppm → 100 ppm 희석 중',
+      give: 's100', calc: ['1000 ppm 10 mL를 100 mL로 채우면 몇 ppm?', 100, 'ppm'],
+      tip: '희석 공식 C₁V₁ = C₂V₂에 따라 1000 ppm × 10 mL = 100 ppm × 100 mL가 됩니다.'
+    },
+    {
+      code: 'B-3', title: 'blank, 5, 10, 15 ppm 만들기', loc: ['seat'],
+      easy: '검량선을 작성할 4개의 표준 농도 계열(0, 5, 10, 15 ppm)을 100 mL 부피플라스크에 준비합니다.',
+      how: 'blank는 증류수만 소량 넣고, 나머지 3개 플라스크에는 10 mL 메스피펫으로 100 ppm 용액을 각각 5, 10, 15 mL씩 넣으세요.',
+      type: 'pick', req: ['mp10', 'filler', 'f100', 's100'], ok: ['b250'],
+      main: 'mp10', anim: 'pour', msg: '5 mL, 10 mL, 15 mL 단계별 분취',
+      give: 'stds', calc: ['100 ppm 용액으로 15 ppm 100 mL를 만들려면 몇 mL가 필요할까요?', 15, 'mL'],
+      tip: '10 mL 메스피펫을 가득 채워 5 ppm 플라스크에 5 mL를 먼저 넣고, 남은 5 mL를 15 ppm 플라스크에 넣은 뒤 10 mL를 추가하면 조작 횟수를 줄일 수 있습니다.'
+    },
+    {
+      code: 'D-1', title: '발색시약 넣기', loc: ['seat'],
+      easy: '시료 5개 모두에 발색시약 A를 동일 부피 넣어 바나도몰리브덴산의 노란색 착물을 형성합니다.',
+      how: '20 mL 메스피펫을 발색시약 A로 공세척한 뒤, 희석 미지용액(C-2)과 blank, 5, 10, 15 ppm 플라스크에 각각 20 mL씩 넣으세요.',
+      type: 'pick', req: ['mp20', 'filler', 'solA', 'sC2', 'stds'], ok: ['b250'],
+      main: 'mp20', anim: 'pour', msg: '5개 플라스크에 발색시약 20 mL씩 투입',
+      tip: '5개 플라스크 모두 동일한 발색시약 조건을 유지해야 인 농도에 비례하는 정확한 흡광도를 얻을 수 있습니다.'
+    },
+    {
+      code: 'D-1', title: '채우고 기다리기', loc: ['seat'],
+      easy: '표선까지 정용한 뒤 발색 반응이 안정화될 때까지 충분히 기다립니다.',
+      how: '실험대의 동작 버튼을 순서대로 눌러 발색 반응을 완료하세요.',
+      type: 'order', bench: ['f100'], main: 'f100',
+      acts: [
+        ['스퀴즈보틀로 표선까지 증류수를 채운다', 'fill'],
+        ['마개를 막고 위아래로 뒤집어 섞는다', 'flip'],
+        ['15분 기다리는 동안 3번 정도 다시 뒤집어 섞는다', 'wait']
+      ],
+      give: 'sD',
+      tip: '15분 발색 대기 시간 동안 측정에 사용할 석영/유리 큐벳 5개를 미리 증류수로 세척해 두면 시험 시간을 크게 절약할 수 있습니다.'
+    },
+    {
+      code: 'D-2', title: '큐벳에 담아 측정', loc: ['seat', 'uv'],
+      easy: 'UV-VIS 분광광도계(470 nm)로 흡광도를 측정합니다. 빛이 투과하는 투명 면의 오염과 기포에 각별히 주의하세요.',
+      how: '실험대의 동작 버튼을 순서대로 눌러 감독관 측정까지 완료하세요.',
+      type: 'order', bench: ['cuv', 'dropper', 'kim', 'b250'], main: 'cuv',
+      acts: [
+        ['큐벳 5개를 스퀴즈보틀 증류수로 2번 헹군다', 'pour:squeeze'],
+        ['담을 용액으로 2번 공세척하고 폐액비커에 버린다', 'pour'],
+        ['스포이드로 큐벳의 70~80 %까지 채운다', 'fill:dropper'],
+        ['바닥을 살살 쳐서 기포를 빼고, 겉면을 킴테크로 닦는다', 'squeeze:kim'],
+        ['감독관에게 측정 받기: blank → 5 → 10 → 15 ppm → 미지시료', 'wait']
+      ],
+      tip: '큐벳의 투명 광학면은 절대 맨손으로 잡지 말고 불투명한 면을 잡으세요. 미지시료 흡광도는 반드시 5~15 ppm 표준 범위 내에 들어와야 합니다.'
+    }
+  ];
+
+  const NAV_LABELS = [
+    '저울 쓰기', '몰리브덴 녹이기', '메타바나드 녹이기', '질산 넣기', '발색시약 완성',
+    '1000 ppm 표준', '미지시료 녹이기', '피펫필러', '미지용액 묽히기', '100 ppm 표준',
+    '검량선 표준', '발색시약 넣기', '채우고 기다리기', '큐벳 측정'
+  ];
+
+  /* ==================== 2. 애플리케이션 상태 ==================== */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const findItem = id => TOOLS.find(x => x[0] === id) || FIXED.find(x => x[0] === id) || REAG.find(x => x[0] === id);
+  const getLabel = id => {
+    const t = findItem(id);
+    if (t) return t[1] + (t[2] ? ` (${t[2]})` : '');
+    const s = SOLS[id];
+    return `${s[0]} (${s[1]})`;
+  };
+  const getIcon = id => {
+    const t = findItem(id);
+    return t ? t[3] : SOLS[id][2];
+  };
+  const getShortName = id => {
+    if (REAG.some(x => x[0] === id) || FIXED.some(x => x[0] === id)) return findItem(id)[1];
+    if (id === 'b250') return '250 mL 비커 (폐액)';
+    const t = findItem(id);
+    if (t) return t[1] + (t[2] && !t[2].includes('안') && t[0] !== 'balance' ? ` ${t[2]}` : '');
+    return SOLS[id][0];
+  };
+
+  let cur = 0;
+  let miss = 0;
+  let stepMiss = 0;
+  let sel = new Set();
+  let seq = [];
+  let owned = [];
+  let shuffled = [];
+  let done = false;
+  let measured = false;
+  let readout = '';
+  let station = 'seat';
+  let activeCat = 'all';
+  let unkTarget = (0.2 + Math.random() * 0.1).toFixed(4);
+
+  const STD = [0, 5, 10, 15];
+  const data = { mass: null, abs: [null, null, null, null, null] };
+  const FIX_AT = {
+    bal: ['balance', 'paper', 'spoon', 'wasteR'],
+    hood: ['cyl'],
+    seat: ['squeeze', 'kim']
+  };
+
+  /* 경과 시간 타이머 */
+  let startTime = Date.now();
+  setInterval(() => {
+    const sec = Math.floor((Date.now() - startTime) / 1000);
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    $('timerTxt').textContent = `${mm}:${ss}`;
+  }, 1000);
+
+  /* ==================== 3. 트레이 & 인벤토리 렌더링 ==================== */
+  function makeCardHTML(id, title, sub, iconId, badge, extraCls = '', isFixed = false) {
+    return `
+      <button type="button" class="item-card ${extraCls} p-2.5 flex flex-col items-center text-center gap-1 min-h-[104px] justify-between"
+              data-id="${id}" aria-pressed="false" ${isFixed ? 'disabled' : ''}>
+        ${badge ? `<span class="absolute top-1.5 left-2 text-[10px] font-mono font-bold text-slate-400">${esc(badge)}</span>` : ''}
+        <svg class="w-9 h-9 mt-1 text-slate-700 dark:text-slate-200 shrink-0"><use href="#i-${iconId}"/></svg>
+        <div class="w-full">
+          <div class="text-xs font-bold leading-tight break-keep text-slate-800 dark:text-slate-100">${esc(title)}</div>
+          ${sub ? `<div class="text-[10.5px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 break-words">${esc(sub)}</div>` : ''}
+        </div>
+      </button>
+    `;
+  }
+
+  function drawTray(freshId = null) {
+    $('gTools').innerHTML = TOOLS.map((t, i) => makeCardHTML(t[0], t[1], t[2], t[3], `#${i + 1}`)).join('');
+    $('gReag').innerHTML = REAG.map((t, i) => makeCardHTML(t[0], t[1], t[2], t[3], `R${i + 1}`)).join('');
+    $('gFix').innerHTML = FIXED.map(t => makeCardHTML(t[0], t[1], t[2], t[3], '', 'fixed-card', true)).join('');
+    $('gSol').innerHTML = owned.map(k => makeCardHTML(k, SOLS[k][0], SOLS[k][1], SOLS[k][2], 'SOL', `sol-card ${k === freshId ? 'pop-in' : ''}`)).join('');
+
+    $('solEmpty').style.display = owned.length ? 'none' : 'block';
+    $('solCountBadge').textContent = owned.length;
+
+    document.querySelectorAll('.item-card:not(.fixed-card)').forEach(btn => {
+      btn.onclick = () => toggleCard(btn.dataset.id);
+    });
+    syncSelection();
+  }
+
+  function syncSelection() {
+    document.querySelectorAll('.item-card').forEach(btn => {
+      const on = sel.has(btn.dataset.id);
+      btn.classList.toggle('selected', on);
+      btn.setAttribute('aria-pressed', on);
+    });
+    const s = STEPS[cur];
+    const showDock = !done && s && s.type === 'pick' && !s.passed && !s.weighing;
+    const dock = $('dock');
+    if (showDock) {
+      dock.classList.remove('hidden');
+      dock.classList.add('flex');
+      $('dockTxt').textContent = `실험대에 ${sel.size}개 선택됨`;
+    } else {
+      dock.classList.add('hidden');
+      dock.classList.remove('flex');
+    }
+    drawStage();
+  }
+
+  function toggleCard(id) {
+    const s = STEPS[cur];
+    if (done) return;
+    if (s.passed) {
+      showFeedback(true, '현재 단계가 이미 완료되었습니다', '<div>하단의 <b>[다음 단계]</b> 버튼을 눌러 계속 진행하세요.</div>');
+      return;
+    }
+    if (s.weighing) {
+      showFeedback(false, '지금은 전자저울 계량 시간입니다', '<div>실험대의 저울 버튼을 조작해 목표 무게를 맞춰 주세요.</div>');
+      return;
+    }
+    if (s.type !== 'pick') {
+      showFeedback(false, '이번 단계는 카드를 고르는 단계가 아닙니다', '<div>실험대 아래에 있는 동작 버튼을 순서대로 클릭하세요.</div>');
+      showTab('bench');
+      return;
+    }
+    if (sel.has(id)) sel.delete(id);
+    else sel.add(id);
+
+    hideFeedback();
+    showTab('bench');
+    syncSelection();
+  }
+
+  /* 트레이 카테고리 탭 필터 */
+  document.querySelectorAll('.tray-cat-btn').forEach(btn => {
+    btn.onclick = () => {
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('.tray-cat-btn').forEach(b => {
+        const active = b.dataset.cat === activeCat;
+        b.className = active
+          ? 'tray-cat-btn px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-semibold'
+          : 'tray-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold';
+      });
+      document.querySelectorAll('#trayScroll > div').forEach(sec => {
+        sec.style.display = (activeCat === 'all' || sec.dataset.sec === activeCat) ? 'block' : 'none';
+      });
+    };
+  });
+
+  /* ==================== 4. 시험장 미니맵 이동 ==================== */
+  let walkTimer = 0;
+  function walkTo(locs) {
+    const avatar = $('meAvatar');
+    let idx = 0;
+    clearTimeout(walkTimer);
+
+    const stepMove = () => {
+      const target = LOC[locs[idx]];
+      avatar.classList.add('walking');
+      avatar.style.transform = `translate(${target[0]}px, ${target[1]}px)`;
+
+      document.querySelectorAll('.map-zone').forEach(z => {
+        z.classList.toggle('hot', z.dataset.z === locs[idx]);
+      });
+
+      const routeText = locs.length > 1
+        ? ` <span class="text-slate-400 mx-1">·</span> 전체 동선: <span class="text-blue-600 dark:text-blue-400">${locs.map(k => LOC[k][2]).join(' → ')}</span>`
+        : '';
+      $('whereTxt').innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> 현재 위치: <b>${esc(target[2])}</b>${routeText}`;
+      $('stationTag').textContent = `위치: ${target[2]}`;
+
+      idx++;
+      walkTimer = setTimeout(() => {
+        if (idx < locs.length) stepMove();
+        else avatar.classList.remove('walking');
+      }, 950);
+    };
+    stepMove();
+  }
+
+  /* ==================== 5. 실험대 스테이지 & 애니메이션 ==================== */
+  function getBenchItems() {
+    const s = STEPS[cur];
+    if (done) return [];
+    const fixedHere = FIX_AT[station] || [];
+    const chosen = s.type === 'order' ? s.bench : [...sel];
+    return [...fixedHere, ...chosen.filter(x => !fixedHere.includes(x))];
+  }
+
+  function drawStage() {
+    const s = STEPS[cur];
+    const items = getBenchItems();
+    const mainId = s && s.main;
+    const stage = $('stage');
+
+    if (!items.length) {
+      stage.innerHTML = `
+        <div id="stageMsg" class="absolute bottom-2.5 inset-x-3 text-center text-sm font-bold text-blue-600 dark:text-blue-400"></div>
+        <div class="text-center text-sm text-slate-400 py-10">
+          ${done ? '모든 실험이 완료되었습니다! 상단 [결과 답안지 · 검량선] 탭에서 계산을 진행하세요.' : '좌측 트레이에서 기구와 시약을 선택하면 이곳에 배치됩니다.'}
+        </div>`;
+      return;
+    }
+
+    stage.innerHTML = `
+      <div id="stageMsg" class="absolute bottom-2.5 inset-x-3 text-center text-sm font-bold text-rose-600 dark:text-rose-400 min-h-[20px]"></div>
+      ${items.map(id => {
+        const isMain = id === mainId;
+        const isBal = id === 'balance';
+        return `
+          <div class="stage-item flex flex-col items-center gap-1 ${isMain ? 'scale-110' : ''}" data-id="${id}">
+            ${isBal ? `<div id="readout" class="font-mono font-bold text-sm sm:text-base bg-slate-900 text-emerald-400 px-2.5 py-1 rounded-md border border-slate-700 shadow-inner mb-0.5">${readout || '0.0000 g'}</div>` : ''}
+            <svg class="${isMain ? 'w-16 h-16 sm:w-20 sm:h-20 text-blue-600 dark:text-blue-400' : 'w-12 h-12 sm:w-14 sm:h-14 text-slate-700 dark:text-slate-200'} drop-shadow-sm">
+              <use href="#i-${getIcon(id)}"/>
+            </svg>
+            <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-slate-800/80 px-2 py-0.5 rounded-full border border-slate-200/70 dark:border-slate-700 max-w-[100px] truncate">
+              ${esc(getShortName(id))}
+            </span>
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function triggerAnim(el, animName) {
+    if (!el) return;
+    el.classList.remove('anim-pour', 'anim-mix', 'anim-flip', 'anim-fill', 'anim-wait', 'anim-squeeze');
+    void el.offsetWidth;
+    el.classList.add('anim-' + animName);
+  }
+
+  function playAction(kind, msg) {
+    const [act, targetId] = kind.split(':');
+    const s = STEPS[cur];
+    const el = document.querySelector(`.stage-item[data-id="${targetId || s.main}"]`) || document.querySelector('.stage-item');
+
+    if (act === 'tare') {
+      readout = '0.0000 g';
+      if ($('readout')) $('readout').textContent = readout;
+      triggerAnim(el, 'squeeze');
+    } else if (act === 'weigh') {
+      readout = (13.5 + (Math.random() * 0.0008 - 0.0004)).toFixed(4) + ' g';
+      if ($('readout')) $('readout').textContent = readout;
+      triggerAnim(el, 'fill');
+    } else if (act === 'paper') {
+      readout = '0.2731 g';
+      if ($('readout')) $('readout').textContent = readout;
+      triggerAnim(document.querySelector('.stage-item[data-id="paper"]') || el, 'fill');
+    } else if (act === 'ok') {
+      triggerAnim(el, 'wait');
+    } else {
+      triggerAnim(el, act);
+    }
+
+    const msgBox = $('stageMsg');
+    if (msgBox && msg) {
+      msgBox.textContent = msg;
+      setTimeout(() => {
+        if (msgBox.textContent === msg) msgBox.textContent = '';
+      }, 1700);
+    }
+  }
+
+  function showTab(tab) {
+    const isBench = tab === 'bench';
+    $('tBench').setAttribute('aria-selected', isBench);
+    $('tSheet').setAttribute('aria-selected', !isBench);
+
+    $('tBench').className = isBench
+      ? 'px-4 py-2 rounded-xl text-sm font-bold transition bg-blue-600 text-white shadow-sm'
+      : 'px-4 py-2 rounded-xl text-sm font-bold transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+
+    $('tSheet').className = !isBench
+      ? 'px-4 py-2 rounded-xl text-sm font-bold transition bg-blue-600 text-white shadow-sm flex items-center gap-1.5'
+      : 'px-4 py-2 rounded-xl text-sm font-bold transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1.5';
+
+    $('pBench').hidden = !isBench;
+    $('pSheet').hidden = isBench;
+    if (!isBench) {
+      $('sheetBadge').classList.add('hidden');
+      drawChart();
+    }
+  }
+  $('tBench').onclick = () => showTab('bench');
+  $('tSheet').onclick = () => showTab('sheet');
+
+  /* ==================== 6. 14단계 진행 & 미션 렌더링 ==================== */
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    if (a.length > 1 && a.every((x, i) => x === arr[i])) {
+      [a[0], a[1]] = [a[1], a[0]];
+    }
+    return a;
+  }
+
+  function drawTimeline() {
+    const items = STEPS.map((s, i) => [s.code, NAV_LABELS[i]]).concat([['완료', '답안지']]);
+    const activeIdx = done ? STEPS.length : cur;
+    $('stepNav').innerHTML = items.map((it, i) => {
+      const isDone = i < activeIdx;
+      const isCur = i === activeIdx;
+      let cls = 'py-1 px-1 rounded-lg border text-[10.5px] leading-tight transition ';
+      if (isCur) {
+        cls += 'bg-amber-300/90 dark:bg-amber-500/30 border-amber-500 text-slate-950 dark:text-amber-200 font-extrabold shadow-sm';
+      } else if (isDone) {
+        cls += 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 font-semibold';
+      } else {
+        cls += 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 text-slate-400';
+      }
+      return `<li class="${cls}" ${isCur ? 'aria-current="step"' : ''}>
+        <div class="font-mono text-[10px]">${isDone ? '✓ ' : ''}${esc(it[0])}</div>
+        <div class="truncate">${esc(it[1])}</div>
+      </li>`;
+    }).join('');
+  }
+
+  function renderStep() {
+    const s = STEPS[cur];
+    sel = new Set();
+    seq = [];
+    stepMiss = 0;
+    s.passed = false;
+    s.weighed = false;
+    s.weighing = false;
+    readout = '';
+
+    $('barFill').style.width = `${(cur / STEPS.length) * 100}%`;
+    $('progTxt').textContent = `${cur} / ${STEPS.length} 단계`;
+    drawTimeline();
+
+    const todoText = s.type === 'order'
+      ? '실험대 아래의 동작 버튼을 올바른 실험 순서대로 클릭하고 [확인]을 누르세요.'
+      : s.weigh
+        ? '필요한 기구·시약 카드를 선택해 [확인]을 누른 뒤 저울대에서 무게를 계량하세요.'
+        : '트레이에서 필요한 기구·시약 카드를 선택해 실험대에 올리고 [확인]을 누르세요.';
+
+    let html = `
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-extrabold bg-blue-600 text-white tracking-wide">${esc(s.code)}</span>
+        <span class="text-xs font-semibold text-slate-400">STEP ${cur + 1} OF ${STEPS.length}</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight mb-1.5">${esc(s.title)}</h2>
+      <p class="text-sm font-medium text-blue-600 dark:text-blue-400 mb-2.5">${esc(s.easy)}</p>
+      <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-3">${esc(s.how)}</p>
+      ${s.weigh && s.weigh[1] == null ? `
+        <div class="mb-3 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-sm font-bold text-amber-900 dark:text-amber-200">
+          📋 오늘 감독관에게 부여받은 미지시료 공시량: <span class="font-mono text-base underline">${unkTarget} g</span>
+        </div>
+      ` : ''}
+      <div class="flex items-start sm:items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold">
+        <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-xs font-bold shrink-0">할 일</span>
+        <span>${esc(todoText)}</span>
+      </div>
+    `;
+
+    if (s.calc) {
+      html += `
+        <div class="mt-3.5 p-3.5 rounded-xl border border-dashed border-blue-400 dark:border-blue-600 bg-blue-50/40 dark:bg-blue-950/30 text-sm">
+          <div class="font-bold text-blue-700 dark:text-blue-300 mb-2">🧮 중간 확인 계산: ${esc(s.calc[0])}</div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input id="cIn" inputmode="decimal" placeholder="답 입력" aria-label="중간 계산 답"
+                   class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-mono text-sm">
+            <span class="font-semibold">${esc(s.calc[2])}</span>
+            <button id="cBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition">계산 확인</button>
+            <span id="cMk" class="text-xs font-extrabold"></span>
+          </div>
+        </div>
+      `;
+    }
+
+    html += `
+      <div id="acts" class="mt-4 flex flex-wrap gap-2.5">
+        <button id="check" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 dark:bg-blue-600 text-white hover:opacity-90 transition shadow-sm">
+          확인하기
+        </button>
+        <button id="hint" class="px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          힌트 보기
+        </button>
+      </div>
+      <div id="fb" class="hidden mt-4 p-3.5 rounded-xl text-sm border-l-4"></div>
+    `;
+
+    $('stepQ').innerHTML = html;
+    $('check').onclick = checkStep;
+    $('hint').onclick = showHint;
+
+    if (s.calc) {
+      const checkMiniCalc = () => {
+        const v = evalFormula($('cIn').value);
+        const ok = v != null && Math.abs(v - s.calc[1]) <= Math.abs(s.calc[1]) * 0.005;
+        $('cMk').className = `text-xs font-extrabold ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+        $('cMk').textContent = ok ? '✓ 정확합니다!' : '✗ 다시 계산해 보세요';
+      };
+      $('cBtn').onclick = checkMiniCalc;
+      $('cIn').onkeydown = e => { if (e.key === 'Enter') checkMiniCalc(); };
+    }
+
+    if (s.type === 'order') {
+      shuffled = shuffleArr(s.acts);
+      $('benchCtl').innerHTML = `
+        <div class="mb-2 text-xs font-bold text-slate-500 dark:text-slate-400">선택된 작업 순서 타임라인</div>
+        <ol id="seq" class="space-y-1.5 mb-3"></ol>
+        <div class="grid gap-2">
+          ${shuffled.map((o, i) => `
+            <button type="button" class="opt-btn text-left px-3.5 py-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 text-xs sm:text-sm font-medium transition" data-i="${i}">
+              ${esc(o[0])}
+            </button>
+          `).join('')}
+        </div>
+        <div class="mt-3 flex justify-end">
+          <button id="undo" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800">
+            마지막 동작 취소
+          </button>
+        </div>
+      `;
+      document.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          const item = shuffled[+btn.dataset.i];
+          if (seq.includes(item[0]) || s.passed) return;
+          seq.push(item[0]);
+          hideFeedback();
+          playAction(item[1]);
+          drawSequence();
+        };
+      });
+      $('undo').onclick = () => {
+        if (!s.passed) {
+          seq.pop();
+          drawSequence();
+        }
+      };
+    } else {
+      $('benchCtl').innerHTML = '';
+    }
+
+    station = s.loc[0];
+    walkTo([s.loc[0]]);
+    showTab('bench');
+    syncSelection();
+    if (s.type === 'order') drawSequence();
+  }
+
+  function drawSequence() {
+    $('seq').innerHTML = seq.length
+      ? seq.map((t, idx) => `
+          <li class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-amber-100/80 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-xs sm:text-sm font-semibold">
+            <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span>${esc(t)}</span>
+          </li>
+        `).join('')
+      : `<li class="text-xs text-slate-400 py-2 px-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">아래 동작 버튼을 순서대로 클릭하면 이곳에 쌓입니다.</li>`;
+
+    document.querySelectorAll('.opt-btn').forEach(btn => {
+      const used = seq.includes(shuffled[+btn.dataset.i][0]);
+      btn.classList.toggle('opacity-35', used);
+      btn.classList.toggle('pointer-events-none', used);
+    });
+  }
+
+  function hideFeedback() {
+    const f = $('fb');
+    if (f) f.classList.add('hidden');
+  }
+
+  function showFeedback(ok, title, html) {
+    const f = $('fb');
+    f.className = `mt-4 p-3.5 rounded-xl text-sm border-l-4 block ${
+      ok
+        ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100'
+        : 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100'
+    }`;
+    f.innerHTML = `<div class="font-extrabold mb-1">${esc(title)}</div>${html}`;
+    if (!ok) {
+      const q = $('stepQ');
+      q.classList.remove('shake-box');
+      void q.offsetWidth;
+      q.classList.add('shake-box');
+    }
+  }
+
+  function recordMiss() {
+    miss++;
+    stepMiss++;
+    $('missTxt').textContent = `실수 ${miss}번`;
+  }
+
+  function checkStep() {
+    const s = STEPS[cur];
+    if (s.passed || s.weighing) return;
+
+    if (s.type === 'pick') {
+      const missing = s.req.filter(x => !sel.has(x));
+      const extra = [...sel].filter(x => !s.req.includes(x) && !s.ok.includes(x));
+
+      if (!missing.length && !extra.length) {
+        return s.weigh && !s.weighed ? startWeighing(s) : completeStep(s);
+      }
+
+      recordMiss();
+      let msg = '';
+      if (missing.length) msg += `<div>• 빠진 기구/시약이 <b>${missing.length}개</b> 있습니다.</div>`;
+      if (extra.length) msg += `<div>• 이번 단계에 불필요한 항목: <span class="underline">${extra.map(x => esc(getLabel(x))).join(', ')}</span></div>`;
+      if (stepMiss >= 2 && missing.length) {
+        msg += `<div class="mt-1.5 text-xs font-bold text-rose-700 dark:text-rose-300">💡 누락 항목 힌트: ${esc(getLabel(missing[0]))}</div>`;
+      }
+      showFeedback(false, '구성이 정확하지 않습니다. 다시 확인해 보세요!', msg);
+    } else {
+      if (seq.length < s.acts.length) {
+        showFeedback(false, '아직 모든 동작을 선택하지 않았습니다', '<div>실험대 아래의 동작 버튼을 끝까지 순서대로 클릭해 주세요.</div>');
+        showTab('bench');
+        return;
+      }
+      const wrongIdx = seq.findIndex((t, i) => t !== s.acts[i][0]);
+      if (wrongIdx < 0) return completeStep(s);
+
+      recordMiss();
+      showFeedback(false, '실험 순서가 올바르지 않습니다', `<div><b>${wrongIdx + 1}번째</b> 동작부터 순서가 어긋났습니다. [마지막 동작 취소]로 수정해 보세요.</div>`);
+    }
+  }
+
+  function showHint() {
+    const s = STEPS[cur];
+    if (s.type === 'pick') {
+      showFeedback(
+        true,
+        '단계 힌트',
+        `<div>• 필수 준비물: <b>${s.req.map(x => esc(getLabel(x))).join(', ')}</b></div>` +
+        (s.ok.length ? `<div class="text-xs mt-1 opacity-80">• 함께 올려도 허용되는 기구: ${s.ok.map(x => esc(getLabel(x))).join(', ')}</div>` : '')
+      );
+    } else {
+      showFeedback(true, '단계 힌트', `<div>• 가장 먼저 수행할 첫 동작은 <b>"${esc(s.acts[0][0])}"</b> 입니다.</div>`);
+    }
+  }
+
+  function completeStep(s) {
+    s.passed = true;
+    $('dock').classList.add('hidden');
+    $('dock').classList.remove('flex');
+
+    if (s.loc.length > 1) {
+      station = s.loc[s.loc.length - 1];
+      walkTo(s.loc.slice(1));
+      if (s.type === 'pick') syncSelection();
+    }
+    if (s.type === 'pick') {
+      setTimeout(() => playAction(s.anim, s.msg), s.loc.length > 1 ? 350 : 0);
+    }
+
+    if (s.code === 'C-1' && data.mass == null) {
+      data.mass = Math.round((0.2 + Math.random() * 0.1) * 10000) / 10000;
+      $('massIn').value = data.mass.toFixed(4);
+    }
+
+    let fbHtml = `<div class="mt-1.5 text-xs sm:text-sm bg-white/70 dark:bg-slate-900/50 p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-800/60">
+      <strong class="text-rose-600 dark:text-rose-400">시험장 핵심 포인트:</strong> ${esc(s.tip)}
+    </div>`;
+
+    if (s.code === 'C-1') {
+      fbHtml = `<div class="font-bold">✓ 기록된 미지시료 질량: <span class="font-mono text-blue-600 dark:text-blue-400">${data.mass.toFixed(4)} g</span> (답안지 자동 기입 완료)</div>` + fbHtml;
+    }
+    if (s.give) {
+      fbHtml = `<div class="font-bold text-amber-700 dark:text-amber-300">🧪 새로운 제조 용액 생성: ${esc(getLabel(s.give))}</div>` + fbHtml;
+    }
+    if (cur === STEPS.length - 1) {
+      runSpectrophotometer();
+      fbHtml = `<div class="font-bold text-blue-700 dark:text-blue-300">📊 UV-VIS 측정 완료! 흡광도 데이터가 답안지 탭에 기록되었습니다.</div>` + fbHtml;
+    }
+
+    showFeedback(true, stepMiss ? '단계 통과!' : '완벽한 조작입니다!', fbHtml);
+
+    $('acts').innerHTML = `
+      <button id="next" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+        ${cur === STEPS.length - 1 ? '답안지 작성하러 가기 →' : '다음 단계로 이동 →'}
+      </button>
+    `;
+    $('next').onclick = () => {
+      if (s.give && !owned.includes(s.give)) owned.push(s.give);
+      cur++;
+      if (cur >= STEPS.length) {
+        finishAllSteps();
+        return;
+      }
+      drawTray(s.give);
+      renderStep();
+      if (window.innerWidth < 1024) {
+        $('mapQ').scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+  }
+
+  /* ==================== 7. 전자저울 정밀 계량 인터페이스 ==================== */
+  let wState = {};
+  function startWeighing(s) {
+    const reagId = s.weigh[0];
+    const targetStr = s.weigh[1] ?? unkTarget;
+    const isUnknown = s.weigh[1] == null;
+
+    s.weighing = true;
+    station = 'bal';
+    walkTo(['bal']);
+    wState = { tared: false, val: 0.2731, typed: false, target: targetStr, tries: 0 };
+    readout = '0.2731 g';
+
+    $('dock').classList.add('hidden');
+    showTab('bench');
+    syncSelection();
+
+    showFeedback(true, '저울대로 이동했습니다', `<div>실험대에서 <b>${esc(findItem(reagId)[1])}</b>을(를) 목표 질량만큼 정밀하게 달아 주세요.</div>`);
+    $('acts').innerHTML = '';
+
+    const spoonBtn = (act, label, isSub = false) => `
+      <button type="button" data-a="${act}" class="wb-btn px-3 py-2 rounded-xl text-xs font-bold transition border ${
+        act === 'tare'
+          ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
+          : isSub
+            ? 'border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40'
+            : 'border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800'
+      }">${label}</button>
+    `;
+
+    $('benchCtl').innerHTML = `
+      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
+        ${isUnknown ? `<p class="text-xs font-bold text-amber-700 dark:text-amber-300">📌 오늘 부여받은 공시량은 <span class="font-mono underline">${targetStr} g</span> 입니다.</p>` : ''}
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <label for="wT" class="font-bold">1) 계량할 목표 질량 입력:</label>
+          <input id="wT" inputmode="decimal" placeholder="예: ${targetStr}" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-mono text-right">
+          <span class="font-bold">g</span>
+          <button id="wTB" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900">목표 확인</button>
+          <span id="wTk" class="text-xs font-extrabold"></span>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">2) TARE(영점) 후 시약 덜기 / 덜어내기 (덜어낸 시약은 폐시약비커로 폐기):</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${spoonBtn('tare', 'TARE (영점)')}
+            ${spoonBtn('4.5', '푹 (+약 4.5 g)')}
+            ${spoonBtn('1', '듬뿍 (+약 1 g)')}
+            ${spoonBtn('0.1', '한 스푼 (+약 0.1 g)')}
+            ${spoonBtn('0.01', '톡 (+약 0.01 g)')}
+            ${spoonBtn('-0.01', '덜기 (−약 0.01 g)', true)}
+            ${spoonBtn('-0.001', '조금 덜기 (−약 0.001 g)', true)}
+          </div>
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <button id="wDone" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+            계량 완료 (다 달았어요)
+          </button>
+        </div>
+      </div>
+    `;
+
+    const checkTargetInput = () => {
+      const v = parseFloat($('wT').value);
+      const ok = !isNaN(v) && Math.abs(v - parseFloat(targetStr)) < 1e-9;
+      $('wTk').className = `text-xs font-extrabold ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+      if (ok) {
+        wState.typed = true;
+        $('wTk').textContent = '✓ 목표 질량 확인됨';
+      } else {
+        wState.tries++;
+        recordMiss();
+        $('wTk').textContent = wState.tries >= 2 ? `정답: ${targetStr} g` : '✗ 지시문의 질량을 다시 확인하세요';
+      }
+    };
+    $('wTB').onclick = checkTargetInput;
+    $('wT').onkeydown = e => { if (e.key === 'Enter') checkTargetInput(); };
+
+    document.querySelectorAll('.wb-btn').forEach(btn => {
+      btn.onclick = () => {
+        const act = btn.dataset.a;
+        const msgBox = $('stageMsg');
+        let animTarget = reagId;
+
+        if (act === 'tare') {
+          wState.tared = true;
+          wState.val = 0;
+          animTarget = 'balance';
+        } else {
+          if (!wState.tared) {
+            if (msgBox) msgBox.textContent = '⚠️ 유산지를 올린 상태에서 TARE(영점)부터 누르세요!';
+            return;
+          }
+          const delta = parseFloat(act);
+          if (delta < 0 && wState.val <= 0) {
+            if (msgBox) msgBox.textContent = '덜어낼 시약이 없습니다.';
+            return;
+          }
+          wState.val = Math.max(0, wState.val + delta * (0.7 + 0.6 * Math.random()));
+          if (delta < 0) animTarget = 'wasteR';
+        }
+
+        readout = wState.val.toFixed(4) + ' g';
+        if ($('readout')) $('readout').textContent = readout;
+        triggerAnim(document.querySelector(`.stage-item[data-id="${animTarget}"]`), animTarget === 'wasteR' ? 'fill' : 'squeeze');
+      };
+    });
+
+    $('wDone').onclick = () => {
+      const msgBox = $('stageMsg');
+      if (!wState.typed) {
+        if (msgBox) msgBox.textContent = '⚠️ 먼저 계량할 목표 질량을 입력하고 [목표 확인]을 누르세요.';
+        return;
+      }
+      const decimals = (targetStr.split('.')[1] || '').length;
+      const tol = decimals >= 4 ? 0.0005 : 0.005;
+      const diff = wState.val - parseFloat(targetStr);
+      let ok = wState.tared && Math.abs(diff) <= tol;
+      let reason = `목표값보다 ${Math.abs(diff).toFixed(4)} g ${diff > 0 ? '많습니다' : '적습니다'} (허용 오차 ±${tol} g)`;
+
+      if (!wState.tared) {
+        ok = false;
+        reason = 'TARE(영점) 조정을 하지 않았습니다.';
+      }
+      if (!ok) {
+        recordMiss();
+        showFeedback(false, '계량 오차 범위를 벗어났습니다', `<div>${esc(reason)}</div>`);
+        return;
+      }
+
+      if (isUnknown) {
+        data.mass = Math.round(wState.val * 10000) / 10000;
+        $('massIn').value = data.mass.toFixed(4);
+      }
+      s.weighed = true;
+      s.weighing = false;
+      $('benchCtl').innerHTML = '';
+      $('acts').innerHTML = '';
+      completeStep(s);
+    };
+  }
+
+  /* ==================== 8. UV-VIS 흡광도 생성 & 답안지 채점 ==================== */
+  function gaussianNoise() {
+    let u = 0, v = 0;
+    while (!u) u = Math.random();
+    while (!v) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function runSpectrophotometer() {
+    const sd = 0.0015 + 0.0025 * Math.min(miss, 8);
+    const m = 0.0285;
+    const b = 0.004;
+    const trueConc = data.mass * 1000 * 0.6170 * 5 / 100;
+    const calcAbs = c => Math.max(0, m * c + b + gaussianNoise() * sd);
+
+    data.abs = [...STD.map(calcAbs), calcAbs(trueConc)].map(v => Math.round(v * 1000) / 1000);
+    measured = true;
+    $('sheetBadge').classList.remove('hidden');
+    drawAbsTable();
+  }
+
+  function finishAllSteps() {
+    done = true;
+    cur = STEPS.length - 1;
+    drawTimeline();
+    $('barFill').style.width = '100%';
+    $('progTxt').textContent = `${STEPS.length} / ${STEPS.length} 단계 완료`;
+    walkTo(['seat']);
+
+    $('stepQ').innerHTML = `
+      <div class="flex items-center gap-2 mb-2">
+        <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-extrabold bg-emerald-600 text-white">실험 완료</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold mb-1.5">최종 답안지 작성 및 채점</h2>
+      <p class="text-sm text-blue-600 dark:text-blue-400 font-medium mb-2">모든 전처리와 흡광도 측정이 끝났습니다!</p>
+      <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+        아래 <b>[결과 답안지 · 검량선]</b> 탭에서 기울기(m), 절편(b), 상관계수(r), 미지시료 농도(C), 인산 함량(%), 오차율(%)을 계산해 입력하고 채점해 보세요.
+      </p>
+      <div class="flex flex-wrap gap-2.5">
+        <button id="goSheet" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">답안지 탭 열기</button>
+        <button id="again" class="px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800">처음부터 다시 연습</button>
+      </div>
+    `;
+    $('goSheet').onclick = () => {
+      showTab('sheet');
+      $('benchQ').scrollIntoView({ behavior: 'smooth' });
+    };
+    $('again').onclick = resetSimulation;
+    $('benchCtl').innerHTML = '';
+    syncSelection();
+    showTab('sheet');
+  }
+
+  function drawAbsTable() {
+    const names = ['blank (바탕시험액)', '표준용액 1 (5 ppm)', '표준용액 2 (10 ppm)', '표준용액 3 (15 ppm)', '미지시료 (Unknown)'];
+    $('absBody').innerHTML = names.map((name, i) => `
+      <tr class="${i === 4 ? 'bg-amber-50/50 dark:bg-amber-950/20 font-semibold' : ''}">
+        <td class="py-2 px-4">${name}</td>
+        <td class="py-2 px-4 text-right font-mono">${i < 4 ? STD[i] : '?'}</td>
+        <td class="py-2 px-4 text-right">
+          <input type="number" step="0.001" min="0" inputmode="decimal" data-i="${i}"
+                 value="${data.abs[i] == null ? '' : data.abs[i].toFixed(3)}"
+                 aria-label="${name} 흡광도"
+                 class="abs-in w-24 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-mono text-right text-sm">
+        </td>
+      </tr>
+    `).join('');
+
+    document.querySelectorAll('.abs-in').forEach(inp => {
+      inp.oninput = () => {
+        const v = parseFloat(inp.value);
+        data.abs[+inp.dataset.i] = isNaN(v) ? null : v;
+        clearAnswerMarks();
+        drawChart();
+      };
+    });
+    $('sheetWait').style.display = measured ? 'none' : 'block';
+    drawChart();
+  }
+
+  $('massIn').oninput = e => {
+    const v = parseFloat(e.target.value);
+    data.mass = v > 0 ? v : null;
+    clearAnswerMarks();
+  };
+
+  const ANS_FIELDS = [
+    ['m', '기울기 m', ''],
+    ['b', '절편 b', ''],
+    ['r', '상관계수 r', ''],
+    ['c', '미지시료 농도 C', 'ppm'],
+    ['pct', '인산(P₂O₅) 함량', '%'],
+    ['err', '오차율', '%']
+  ];
+
+  $('ans').innerHTML = ANS_FIELDS.map(f => `
+    <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40">
+      <div class="flex items-center justify-between mb-1">
+        <label for="a_${f[0]}" class="text-xs font-bold text-slate-700 dark:text-slate-200">${f[1]}${f[2] ? ` (${f[2]})` : ''}</label>
+        <span id="k_${f[0]}" class="text-sm font-extrabold"></span>
+      </div>
+      <input id="a_${f[0]}" autocomplete="off" spellcheck="false" placeholder="숫자 또는 수식 입력"
+             class="w-full px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-sm">
+      <div id="v_${f[0]}" class="mt-1 text-xs text-slate-500 dark:text-slate-400 min-h-[16px]"></div>
+    </div>
+  `).join('');
+
+  ANS_FIELDS.forEach(f => {
+    $('a_' + f[0]).oninput = e => {
+      const raw = e.target.value;
+      const v = evalFormula(raw);
+      $('v_' + f[0]).textContent = raw.trim() ? (v == null ? '⚠️ 수식을 해석할 수 없습니다' : `= ${formatNum(v)}`) : '';
+      $('k_' + f[0]).textContent = '';
+      e.target.classList.remove('border-emerald-500', 'border-rose-500');
+      drawChart();
+    };
+  });
+
+  function evalFormula(str) {
+    let s = String(str).trim().replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '').replace(/−/g, '-');
+    if (!s) return null;
+    const stripped = s.replace(/sqrt|abs/g, '');
+    if (!/^[0-9+\-*/().\s^eE]*$/.test(stripped)) return null;
+    s = s.replace(/\^/g, '**').replace(/sqrt/g, 'Math.sqrt').replace(/abs/g, 'Math.abs');
+    try {
+      const v = Function('"use strict"; return (' + s + ')')();
+      return typeof v === 'number' && isFinite(v) ? v : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const formatNum = v => (Math.abs(v) >= 100 ? v.toFixed(2) : Math.abs(v) >= 1 ? v.toFixed(4) : v.toPrecision(4));
+
+  function computeTrueRegression() {
+    const y = data.abs.slice(0, 4);
+    if (y.some(v => v == null)) return null;
+    const x = STD, n = 4;
+    const sx = x.reduce((a, v) => a + v, 0);
+    const sy = y.reduce((a, v) => a + v, 0);
+    const sxy = x.reduce((a, v, i) => a + v * y[i], 0);
+    const sxx = x.reduce((a, v) => a + v * v, 0);
+    const syy = y.reduce((a, v) => a + v * v, 0);
+
+    const denom = n * sxx - sx * sx;
+    if (denom === 0) return null;
+    const m = (n * sxy - sx * sy) / denom;
+    const b = (sxx * sy - sx * sxy) / denom;
+    const r = (n * sxy - sx * sy) / Math.sqrt(denom * (n * syy - sy * sy));
+
+    const res = { m, b, r };
+    if (data.abs[4] != null) {
+      res.c = (data.abs[4] - b) / m;
+      if (data.mass) {
+        res.pct = (res.c * 20 / 1000 / data.mass) * 100;
+        res.err = (Math.abs(res.pct - 61.70) / 61.70) * 100;
+      }
+    }
+    return res;
+  }
+
+  const TOLERANCES = {
+    m: v => Math.abs(v) * 0.005,
+    b: v => Math.max(0.0005, Math.abs(v) * 0.02),
+    r: () => 0.0003,
+    c: v => Math.abs(v) * 0.01,
+    pct: () => 0.2,
+    err: () => 0.2
+  };
+
+  function clearAnswerMarks() {
+    ANS_FIELDS.forEach(f => {
+      $('k_' + f[0]).textContent = '';
+      $('a_' + f[0]).classList.remove('border-emerald-500', 'border-rose-500');
+    });
+    $('score').classList.add('hidden');
+  }
+
+  $('grade').onclick = () => {
+    const truth = computeTrueRegression();
+    const scoreBox = $('score');
+    if (!truth || truth.pct == null) {
+      scoreBox.className = 'rounded-xl p-4 border border-rose-300 bg-rose-50 dark:bg-rose-950/40 text-sm text-rose-800 dark:text-rose-200 block';
+      scoreBox.textContent = '흡광도 5개 항목과 미지시료 질량(g)이 모두 입력되어야 채점할 수 있습니다.';
+      return;
+    }
+
+    let rightCount = 0;
+    ANS_FIELDS.forEach(f => {
+      const raw = $('a_' + f[0]).value.trim();
+      const val = evalFormula(raw);
+      const ans = truth[f[0]];
+      const ok = val != null && Math.abs(val - ans) <= TOLERANCES[f[0]](ans);
+      if (ok) rightCount++;
+
+      const mark = $('k_' + f[0]);
+      mark.className = `text-sm font-extrabold ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+      mark.textContent = ok ? 'O 정답' : 'X 오답';
+
+      $('a_' + f[0]).classList.toggle('border-emerald-500', ok);
+      $('a_' + f[0]).classList.toggle('border-rose-500', !ok);
+
+      const ansFmt = f[0] === 'r' ? ans.toFixed(5) : formatNum(ans);
+      $('v_' + f[0]).innerHTML = (raw ? (val == null ? '수식 오류' : `내 답: ${esc(formatNum(val))}`) : '미입력') +
+        (ok ? '' : ` · <strong class="text-rose-600 dark:text-rose-400">정답: ${esc(ansFmt)}</strong>`);
+    });
+
+    const userErr = evalFormula($('a_err').value);
+    scoreBox.className = 'rounded-xl p-4 border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 block space-y-1.5';
+    scoreBox.innerHTML = `
+      <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">${rightCount} / ${ANS_FIELDS.length} 항목 정답</div>
+      <p class="text-sm font-medium">${rightCount === ANS_FIELDS.length ? '🎉 모든 계산 항목을 정확히 맞혔습니다! 실기 작업형 계산 완벽 대비 완료!' : '틀린 항목 아래에 표기된 정답을 참고해 식을 다시 점검해 보세요.'}</p>
+      <p class="text-xs text-slate-600 dark:text-slate-300">
+        • 이번 실험의 실제 분석 오차율: <b>${truth.err.toFixed(2)} %</b> ${userErr != null ? `(작성값 ${esc(formatNum(userErr))} %)` : ''}
+        — ${truth.err < 1 ? '매우 정밀한 실험 결과입니다!' : truth.err < 3 ? '양호한 분석 정확도입니다.' : '실험 오차가 다소 발생했습니다.'} (실험 중 실수 ${miss}회)
+      </p>
+    `;
+    drawChart();
+  };
+
+  $('reveal').onclick = () => {
+    const truth = computeTrueRegression();
+    if (!truth || truth.pct == null) {
+      $('grade').click();
+      return;
+    }
+    ANS_FIELDS.forEach(f => {
+      $('a_' + f[0]).value = f[0] === 'r' ? truth.r.toFixed(5) : formatNum(truth[f[0]]);
+      $('v_' + f[0]).textContent = '모범 정답이 입력되었습니다';
+      $('k_' + f[0]).textContent = '';
+      $('a_' + f[0]).classList.remove('border-emerald-500', 'border-rose-500');
+    });
+    $('score').classList.add('hidden');
+    drawChart();
+  };
+
+  /* ==================== 9. 실시간 SVG 검량선 차트 ==================== */
+  const chartSvg = $('chart');
+  function getUserInputVal(id) {
+    const raw = $('a_' + id).value.trim();
+    const v = evalFormula(raw);
+    if (v == null) return null;
+    return { v, text: /^-?\d*\.?\d+$/.test(raw) ? raw : String(+v.toPrecision(6)) };
+  }
+
+  function drawChart() {
+    const W = chartSvg.clientWidth;
+    const H = chartSvg.clientHeight;
+    if (!W || !H) return;
+
+    if (data.abs.slice(0, 4).some(v => v == null)) {
+      chartSvg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="13" fill="#94a3b8">표준용액 흡광도(blank ~ 15 ppm)가 입력되면 검량선 좌표가 표시됩니다</text>`;
+      return;
+    }
+
+    const um = getUserInputVal('m');
+    const ub = getUserInputVal('b');
+    const ur = getUserInputVal('r');
+    const uc = getUserInputVal('c');
+
+    const isSm = W < 440;
+    const padL = 46, padR = 16, padT = 54, padB = 36;
+    const xMax = 17;
+    const yMax = Math.max(0.5, ...data.abs.filter(v => v != null)) * 1.1;
+
+    const mapX = v => padL + (v / xMax) * (W - padL - padR);
+    const mapY = v => H - padB - (v / yMax) * (H - padT - padB);
+    const midX = (padL + W - padR) / 2;
+
+    let svgHtml = '';
+    // Y축 눈금 및 가로 보조선
+    for (let t = 0; t <= yMax + 1e-9; t += 0.1) {
+      const py = mapY(t);
+      svgHtml += `<line x1="${padL}" x2="${W - padR}" y1="${py}" y2="${py}" stroke="currentColor" stroke-opacity="0.1"/>`;
+      svgHtml += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="#94a3b8" font-family="JetBrains Mono, monospace">${t.toFixed(1)}</text>`;
+    }
+    // X축 눈금
+    STD.forEach(c => {
+      const px = mapX(c);
+      svgHtml += `<text x="${px}" y="${H - padB + 17}" text-anchor="middle" font-size="11" fill="#94a3b8" font-family="JetBrains Mono, monospace">${c}</text>`;
+    });
+    svgHtml += `<text x="${midX}" y="${H - 4}" text-anchor="middle" font-size="11.5" fill="#64748b" font-weight="600">표준 농도 (ppm, P₂O₅)</text>`;
+
+    // 회귀직선 & 방정식
+    if (um && ub) {
+      const y0 = ub.v;
+      const y1 = um.v * xMax + ub.v;
+      svgHtml += `<line x1="${mapX(0)}" y1="${mapY(y0)}" x2="${mapX(xMax)}" y2="${mapY(y1)}" stroke="#2563eb" stroke-width="2.2"/>`;
+      svgHtml += `<text x="${midX}" y="19" text-anchor="middle" font-size="${isSm ? 12 : 14}" font-weight="800" fill="#2563eb" font-family="JetBrains Mono, monospace">${esc(`y = ${um.text}x ${ub.v < 0 ? '−' : '+'} ${ub.text.replace(/^-/, '')}`)}</text>`;
+    } else {
+      svgHtml += `<text x="${midX}" y="19" text-anchor="middle" font-size="12" fill="#94a3b8">기울기 m과 절편 b를 입력하면 회귀직선이 작도됩니다</text>`;
+    }
+
+    svgHtml += ur
+      ? `<text x="${midX}" y="38" text-anchor="middle" font-size="${isSm ? 12 : 13.5}" font-weight="700" fill="#e11d48" font-family="JetBrains Mono, monospace">${esc(`r = ${ur.text}`)}</text>`
+      : `<text x="${midX}" y="38" text-anchor="middle" font-size="11.5" fill="#94a3b8">상관계수 r 입력 시 이곳에 표시됩니다</text>`;
+
+    // 표준용액 4점
+    STD.forEach((c, i) => {
+      const px = mapX(c);
+      const py = mapY(data.abs[i]);
+      svgHtml += `<circle cx="${px}" cy="${py}" r="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>`;
+      if (i === 0) {
+        svgHtml += `<text x="${px + 8}" y="${py - 8}" font-size="11" fill="#64748b">blank</text>`;
+        return;
+      }
+      const label = `STD${i} (${c}, ${(+data.abs[i]).toFixed(3)})`;
+      const isRightMost = i === 3;
+      svgHtml += `<text x="${isRightMost ? px - 8 : px + 8}" y="${isRightMost ? py - 10 : py + 16}" text-anchor="${isRightMost ? 'end' : 'start'}" font-size="11" font-weight="700" fill="#2563eb">${label}</text>`;
+    });
+
+    // 미지시료 교차점
+    if (uc && data.abs[4] != null && uc.v >= 0 && uc.v <= xMax) {
+      const px = mapX(uc.v);
+      const py = mapY(data.abs[4]);
+      svgHtml += `<line x1="${px}" x2="${px}" y1="${py}" y2="${H - padB}" stroke="#e11d48" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+      svgHtml += `<line x1="${padL}" x2="${px}" y1="${py}" y2="${py}" stroke="#e11d48" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+      svgHtml += `<circle cx="${px}" cy="${py}" r="6.5" fill="#e11d48"/>`;
+      svgHtml += `<text x="${px - 10}" y="${py - 10}" text-anchor="end" font-size="11.5" font-weight="800" fill="#e11d48">${esc(`미지시료 (${uc.text}, ${(+data.abs[4]).toFixed(3)})`)}</text>`;
+    }
+
+    chartSvg.innerHTML = svgHtml;
+  }
+
+  new ResizeObserver(drawChart).observe($('fig'));
+
+  /* ==================== 10. 단독 연습실 모달 로직 ==================== */
+  // 모달 열기/닫기
+  const openModal = id => { $(id).classList.remove('hidden'); $(id).classList.add('flex'); };
+  const closeModals = () => {
+    ['modalGuide', 'modalPractice'].forEach(id => {
+      $(id).classList.add('hidden');
+      $(id).classList.remove('flex');
+    });
+  };
+  $('btnGuide').onclick = () => openModal('modalGuide');
+  $('btnPractice').onclick = () => openModal('modalPractice');
+  document.querySelectorAll('.close-modal').forEach(b => b.onclick = closeModals);
+  ['modalGuide', 'modalPractice'].forEach(id => {
+    $(id).onclick = e => { if (e.target === $(id)) closeModals(); };
+  });
+
+  // 연습실 서브 탭
+  $('pTabPip').onclick = () => {
+    $('pTabPip').className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white';
+    $('pTabBal').className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+    $('pViewPip').hidden = false;
+    $('pViewBal').hidden = true;
+  };
+  $('pTabBal').onclick = () => {
+    $('pTabBal').className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white';
+    $('pTabPip').className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+    $('pViewBal').hidden = false;
+    $('pViewPip').hidden = true;
+  };
+
+  // 피펫필러 시뮬레이터 (표선 y = 135, 바닥 y = 256)
+  let pipAirReady = false;
+  let pipY = 256;
+  let pipHoldTimer = null;
+
+  function renderPipette() {
+    $('pipLiqRect').setAttribute('y', pipY);
+    $('pipMeniscus').setAttribute('d', `M72 ${pipY} Q80 ${pipY + 5} 88 ${pipY}`);
+  }
+
+  $('btnPipA').onclick = () => {
+    pipAirReady = true;
+    $('pipBulb').style.transform = 'scaleX(0.75) scaleY(0.88)';
+    $('pipResult').className = 'text-xs font-bold text-blue-600 dark:text-blue-400';
+    $('pipResult').textContent = '✓ 고무구의 공기를 뺐습니다. 이제 [S]를 길게 눌러 표선(y=135) 위까지 빨아올리세요.';
+  };
+
+  const startHold = dir => {
+    if (!pipAirReady && dir < 0) {
+      $('pipResult').className = 'text-xs font-bold text-rose-600';
+      $('pipResult').textContent = '⚠️ 먼저 [A] 버튼을 눌러 고무구의 공기를 빼야 흡입할 수 있습니다!';
+      return;
+    }
+    clearInterval(pipHoldTimer);
+    pipHoldTimer = setInterval(() => {
+      pipY = Math.max(92, Math.min(256, pipY + dir));
+      renderPipette();
+    }, 30);
+  };
+  const stopHold = () => clearInterval(pipHoldTimer);
+
+  ['mousedown', 'touchstart'].forEach(ev => {
+    $('btnPipS').addEventListener(ev, e => { e.preventDefault(); startHold(-1.8); });
+    $('btnPipE').addEventListener(ev, e => { e.preventDefault(); startHold(0.9); });
+  });
+  ['mouseup', 'mouseleave', 'touchend'].forEach(ev => {
+    window.addEventListener(ev, stopHold);
+  });
+
+  $('btnPipCheck').onclick = () => {
+    // 메니스커스 아랫면은 pipY + 2.5 부근, 표선은 135
+    const meniscusBottom = pipY + 2.5;
+    const diff = Math.abs(meniscusBottom - 135);
+    if (diff <= 2.2) {
+      $('pipResult').className = 'text-xs font-extrabold text-emerald-600 dark:text-emerald-400';
+      $('pipResult').textContent = '🎉 완벽합니다! 메니스커스 하단이 빨간 표선에 정확히 일치했습니다.';
+    } else if (meniscusBottom < 135) {
+      $('pipResult').className = 'text-xs font-bold text-amber-600 dark:text-amber-400';
+      $('pipResult').textContent = '▲ 표선보다 위입니다. [E] 버튼을 짧게 눌러 조금 더 내리세요.';
+    } else {
+      $('pipResult').className = 'text-xs font-bold text-rose-600 dark:text-rose-400';
+      $('pipResult').textContent = '▼ 표선보다 아래로 내려갔습니다. [S]로 다시 빨아올린 뒤 맞춰보세요.';
+    }
+  };
+
+  $('btnPipReset').onclick = () => {
+    pipAirReady = false;
+    pipY = 256;
+    $('pipBulb').style.transform = 'scale(1)';
+    $('pipResult').textContent = '';
+    renderPipette();
+  };
+
+  // 저울 자유 연습
+  let pBalTared = false;
+  let pBalVal = 0.2731;
+  document.querySelectorAll('.p-bal-btn').forEach(btn => {
+    btn.onclick = () => {
+      const act = btn.dataset.d;
+      if (act === 'tare') {
+        pBalTared = true;
+        pBalVal = 0;
+        $('pBalMsg').textContent = '';
+      } else {
+        if (!pBalTared) {
+          $('pBalMsg').className = 'text-xs font-bold text-rose-600';
+          $('pBalMsg').textContent = '⚠️ TARE(영점)부터 눌러주세요.';
+          return;
+        }
+        const d = parseFloat(act);
+        pBalVal = Math.max(0, pBalVal + d * (0.7 + 0.6 * Math.random()));
+      }
+      $('pBalReadout').textContent = pBalVal.toFixed(4) + ' g';
+    };
+  });
+
+  $('pBalCheck').onclick = () => {
+    const target = parseFloat($('pBalTarget').value);
+    if (isNaN(target)) return;
+    const diff = pBalVal - target;
+    const ok = pBalTared && Math.abs(diff) <= 0.0005;
+    $('pBalMsg').className = `text-xs font-extrabold ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+    $('pBalMsg').textContent = ok
+      ? `🎉 합격! 오차 ${diff >= 0 ? '+' : ''}${diff.toFixed(4)} g (허용 ±0.0005 g 이내)`
+      : `✗ 오차 ${diff >= 0 ? '+' : ''}${diff.toFixed(4)} g — 조금 더 조절해 보세요.`;
+  };
+
+  /* ==================== 11. 테마 전환 & 전체 초기화 ==================== */
+  $('btnTheme').onclick = () => {
+    document.documentElement.classList.toggle('dark');
+    drawChart();
+  };
+
+  function resetSimulation() {
+    unkTarget = (0.2 + Math.random() * 0.1).toFixed(4);
+    cur = 0;
+    miss = 0;
+    owned = [];
+    done = false;
+    measured = false;
+    startTime = Date.now();
+    data.mass = null;
+    data.abs = [null, null, null, null, null];
+    STEPS.forEach(s => { s.passed = false; s.weighed = false; s.weighing = false; });
+
+    $('missTxt').textContent = '실수 0번';
+    $('massIn').value = '';
+    $('sheetBadge').classList.add('hidden');
+    ANS_FIELDS.forEach(f => {
+      $('a_' + f[0]).value = '';
+      $('v_' + f[0]).textContent = '';
+    });
+    clearAnswerMarks();
+    drawAbsTable();
+    drawTray();
+    renderStep();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('btnReset').onclick = resetSimulation;
+  $('dCheck').onclick = checkStep;
+  $('dHint').onclick = showHint;
+
+  // 초기 실행
+  drawAbsTable();
+  drawTray();
+  renderStep();
+})();
+</script>
+</body>
+</html>
