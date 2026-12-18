@@ -479,8 +479,7 @@
     const revCount = qs.filter(q => state.progress[q.id] === 'X' || state.progress[q.id] === 'M').length;
     $('navReviewBadge').textContent = revCount;
 
-
-  }
+    
 
   $('brandHomeBtn').onclick = () => switchTab('home');
   $('modeWrittenBtn').onclick = () => { if (state.mode !== 'written') { state.mode = 'written'; state.activeQId = null; state.qFilter.part = 'ALL'; persist(); render(); } };
@@ -970,6 +969,7 @@
 
   /* ==================== Dedicated Question Solver View ==================== */
   function renderSolverView(root, list) {
+    ${renderInlineSpectrum(q.spectrum || autoParseSpectrum(q.question, q.id), 'solver_' + q.id)}
     const q = getCurrentQuestions().find(x => x.id === state.activeQId) || list[0];
     if (!q) {
       state.activeQId = null;
@@ -1094,6 +1094,7 @@
     `;
 
     $('solverBackBtn').onclick = () => {
+      bindSpectrumTooltips(root);
       state.activeQId = null;
       state.tab = state.activeQOrigin;
       render();
@@ -1224,6 +1225,7 @@
               ${levelBadge(q.level)}
             </div>
             <div class="text-base sm:text-lg font-semibold leading-relaxed">${formatRich(q.question)}</div>
+            ${renderInlineSpectrum(q.spectrum || autoParseSpectrum(q.question, q.id), 'quiz_' + q.id)}
 
             ${isMcq ? `
               <div class="space-y-2.5">
@@ -1258,6 +1260,7 @@
       `;
 
       if ($('qRevealBtn')) $('qRevealBtn').onclick = () => { state.answerRevealed = !state.answerRevealed; render(); };
+      bindSpectrumTooltips(root);
       document.querySelectorAll('.q-grade-btn').forEach(b => {
         b.onclick = () => {
           state.quiz.answers[q.id] = b.dataset.g;
