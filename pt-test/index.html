@@ -149,6 +149,9 @@
         <button id="dDayBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition whitespace-nowrap" title="클릭하여 시험일 수정">
           D-Day 설정
         </button>
+        
+        <!-- 기록 초기화 버튼 -->
+        <button id="resetProgressBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100">기록 초기화</button>
 
         <!-- Dark Mode Toggle -->
         <button id="themeToggleBtn" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="다크 모드 전환" title="다크 모드 전환">
@@ -400,12 +403,43 @@
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    /* 띄어쓰기·| 로 칸을 맞춘 '글자 표'를 진짜 표로 바꿔 주는 도우미 */
+  function parseTextTable(lines, start) {
+    const isDash = s => /^[-=|:+\s]{5,}$/.test(s) && /[-=]{3,}/.test(s);
+    const cellsOf = s => s.replace(/^\||\|$/g, '').split(/\s*\|\s*|\t+|\s{2,}/).map(c => c.trim()).filter(c => c !== '');
+    const isRow = s => /\s{2,}|\t|\|/.test(s) && cellsOf(s).length >= 2;
+    const rows = [];
+    let i = start;
+    while (i < lines.length) {
+      const s = lines[i].trim();
+      if (isDash(s)) { i++; continue; }
+      if (!s && rows.length && isRow((lines[i + 1] || '').trim())) { i++; continue; }
+      if (!s || !isRow(s)) break;
+      rows.push(cellsOf(s));
+      i++;
+    }
+    if (rows.length < 3) return null;
+    const n = Math.max(...rows.map(r => r.length));
+    const [head, ...body] = rows;
+    const cell = (c, tag) => `<${tag} class="px-3 py-2 ${tag === 'th' ? 'font-bold' : ''} border-b border-slate-200 dark:border-slate-700 whitespace-nowrap">${esc(c ?? '')}</${tag}>`;
+    const html = `
+          <div class="overflow-x-auto my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+            <table class="w-full text-xs sm:text-sm border-collapse text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800"><tr>${Array.from({ length: n }, (_, k) => cell(head[k], 'th')).join('')}</tr></thead>
+              <tbody>${body.map(r => `<tr>${Array.from({ length: n }, (_, k) => cell(r[k], 'td')).join('')}</tr>`).join('')}</tbody>
+            </table>
+          </div>`;
+    return { html, next: i };
+  }
+  
   /* 마크다운 표(| ... |) 자동 변환 + 굵은 글씨 + 줄바꿈 처리 */
   function formatRich(raw) {
     const text = String(raw ?? '');
     const lines = text.split('\n');
     const out = [];
     let i = 0;
+    let tt;
     const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
     while (i < lines.length) {
@@ -435,6 +469,9 @@
             </table>
           </div>
         `);
+      } else if ((tt = parseTextTable(lines, i))) {
+        out.push(tt.html);
+        i = tt.next;
       } else {
         out.push(inline(lines[i]));
         i++;
@@ -626,6 +663,17 @@
     });
   }
 
+    /* 그래프로 그려지는 [IR] · [¹H-NMR] · [MS] 글 부분을 본문에서 빼 주는 도우미 */
+  function stripSpectrumText(q) {
+    let t = String(q.question || '');
+    const spec = q.spectrum || autoParseSpectrum(t);
+    if (!spec) return t;
+    const block = head => new RegExp(head + '[^\\n]*\\n(?:[ \\t]*[-•·].*(?:\\n|$))*', 'i');
+    if (spec.ir.length) t = t.replace(block('\\[IR\\]'), '');
+    if (spec.nmr.length) t = t.replace(block('\\[[¹1]?H-?NMR\\]'), '');
+    if (spec.ms.length) t = t.replace(block('\\[MS\\]'), '');
+    return t.replace(/\n{3,}/g, '\n\n').trim();
+  }
 
   function spectrumFor(q, prefix) {
     try { return renderInlineSpectrum(q.spectrum || autoParseSpectrum(q.question, q.id), prefix + '_' + q.id); }
@@ -1155,7 +1203,7 @@
                     </div>
                     ${statusBadge(state.progress[q.id])}
                   </div>
-                  <p class="text-sm font-medium text-slate-800 dark:text-slate-100 line-clamp-2 leading-relaxed">${formatRich(q.question)}</p>
+                  <p class="text-sm font-medium text-slate-800 dark:text-slate-100 line-clamp-2 leading-relaxed">${formatRich(stripSpectrumText(q))}</p>
                   <div class="flex items-center gap-1.5 flex-wrap">
                     ${q.subtopic ? `<span class="text-[11px] font-semibold text-blue-600/80 dark:text-blue-400/80">[${esc(q.subtopic)}]</span>` : ''}
                     ${(q.keywords || []).map(kw => `<span class="text-[11px] text-slate-500 dark:text-slate-400">#${esc(kw)}</span>`).join('')}
@@ -1227,8 +1275,8 @@
           </div>
 
           <!-- Question -->
-          <div class="text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-slate-100">
-            ${formatRich(q.question)}
+          <div class="text-sm leading-relaxed text-slate-900 dark:text-slate-100">
+            ${formatRich(stripSpectrumText(q))}
           </div>
           ${spectrumFor(q, 'solver')}
 
@@ -1450,7 +1498,7 @@
               <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">${esc(q.part)}</span>
               ${levelBadge(q.level)}
             </div>
-            <div class="text-base sm:text-lg font-semibold leading-relaxed">${formatRich(q.question)}</div>
+            <div class="text-sm leading-relaxed">${formatRich(stripSpectrumText(q))}</div>
             ${spectrumFor(q, 'quiz')}
 
             ${isMcq ? `
@@ -1731,6 +1779,17 @@
     $('dDayLabelIn').value = state.dDayLabel;
     $('dDayDateIn').value = state.dDayDate;
     openModal('modalDDay');
+  };
+  
+  // 풀이 기록 초기화
+  $('resetProgressBtn').onclick = () => {
+    if (!confirm('O · X · 모름 기록과 메모, 이론 카드 체크를 모두 지울까요? 되돌릴 수 없어요.')) return;
+    state.progress = {};
+    state.memos = {};
+    state.theoryDone = {};
+    persist();
+    showToast('풀이 기록을 모두 지웠어요.');
+    render();
   };
   $('saveDDayBtn').onclick = () => {
     state.dDayLabel = $('dDayLabelIn').value.trim() || '화분기 시험';
