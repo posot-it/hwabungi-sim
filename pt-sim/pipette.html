@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피펫 · 저울 손 연습</title>
+<meta name="description" content="홀피펫·메스피펫을 A·S·E 버튼으로 꾹 눌러 표선과 눈금에 맞추고, 전자저울은 문 열고 닫으며 목표 질량을 맞춰요. 화분기 실기 작업형 손 연습.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="피펫 · 저울 손 연습">
+<meta property="og:description" content="홀피펫·메스피펫을 A·S·E 버튼으로 꾹 눌러 표선과 눈금에 맞추고, 전자저울은 문 열고 닫으며 목표 질량을 맞춰요. 화분기 실기 작업형 손 연습.">
+<meta property="og:url" content="https://hwabungi-pt-sim.vercel.app/pipette.html">
+<meta property="og:image" content="https://hwabungi-pt-sim.vercel.app/pipette-thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:locale" content="ko_KR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="wrap top">
+  <h1 class="hand">피펫 · 저울 손 연습</h1>
+  <a href="index.html">← 작업형 시뮬레이션으로</a>
+  <div class="modes" role="tablist">
+    <button class="mode" role="tab" data-m="hole">홀피펫 10 mL</button>
+    <button class="mode" role="tab" data-m="mes">메스피펫 5 mL</button>
+    <button class="mode" role="tab" data-m="balance">전자저울</button>
+  </div>
+  <p id="modeDesc"></p>
+</header>
+
+<main class="wrap app" id="pipUI">
+<section class="q" id="figQ">
+<svg id="pic" viewBox="0 0 360 540" role="img" aria-label="피펫필러와 피펫 그림">
+  <defs><clipPath id="inside"><path id="clipShape"/></clipPath></defs>
+  <g id="cont"></g>
+  <g id="rig">
+    <g id="bulb"><circle cx="180" cy="62" r="40" fill="var(--rub)"/><ellipse cx="166" cy="48" rx="10" ry="14" fill="#fff" opacity=".25"/></g>
+    <rect x="168" y="98" width="24" height="36" rx="4" fill="var(--rub)"/>
+    <circle class="vbtn" id="vA" cx="180" cy="22" r="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text x="196" y="18" font-size="16">A</text>
+    <circle class="vbtn" id="vS" cx="180" cy="114" r="7" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text x="154" y="120" font-size="16">S</text>
+    <circle class="vbtn" id="vE" cx="200" cy="124" r="7" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text x="212" y="130" font-size="16">E</text>
+    <rect id="liq" x="150" y="470" width="60" height="20" fill="var(--liq)" clip-path="url(#inside)"/>
+    <path id="tube" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    <g id="marks"></g>
+  </g>
+</svg>
+<div class="msg" id="msg" aria-live="polite"></div>
+</section>
+<section class="q">
+  <div class="ctl">
+    <button class="hold" data-k="a"><b>A</b><span>공기 빼기</span></button>
+    <button class="hold" data-k="s"><b>S</b><span>빨아올리기</span></button>
+    <button class="hold" data-k="e"><b>E</b><span>내보내기</span></button>
+  </div>
+  <div style="margin-top:10px">고무구 안 진공 <div class="meter"><i id="vacBar"></i></div></div>
+  <div class="row" id="moves"></div>
+  <div class="zoom"><svg id="zoom" viewBox="0 0 130 130" aria-label="눈금 확대"></svg><p><strong id="zTxt">확대경</strong><span id="zSub"></span></p></div>
+  <ol class="chk" id="chk"></ol>
+  <div class="res" id="res"></div>
+</section>
+</main>
+
+<main class="wrap app" id="balUI" hidden>
+<section class="q">
+  <svg id="balPic" viewBox="0 0 360 330" role="img" aria-label="전자저울 그림">
+    <rect x="30" y="250" width="300" height="66" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>
+    <rect x="200" y="266" width="114" height="34" rx="4" fill="#1d2b22"/><text id="balRead" x="306" y="291" text-anchor="end" style="fill:#8ff0a4;font-family:ui-monospace,monospace;font-size:19px;font-weight:700">0.0000 g</text>
+    <rect x="46" y="272" width="44" height="22" rx="4" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="68" y="289" text-anchor="middle" font-size="13">TARE</text>
+    <rect x="60" y="40" width="240" height="210" fill="var(--glass)" stroke="var(--ink)" stroke-width="2.5"/>
+    <path d="M180 232v18" stroke="var(--ink)" stroke-width="3"/><ellipse cx="180" cy="230" rx="58" ry="9" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>
+    <g id="onPan"></g>
+    <g id="door"><rect x="60" y="40" width="240" height="210" fill="var(--glass)" stroke="var(--pen)" stroke-width="2" stroke-dasharray="6 4"/><path d="M76 60l30 0M76 72l18 0" stroke="var(--pen)" stroke-width="2"/><rect x="170" y="140" width="20" height="8" rx="3" fill="var(--pen)"/></g>
+    <text id="doorTxt" x="180" y="28" text-anchor="middle" font-size="18">문 닫힘</text>
+  </svg>
+  <div class="items">
+    <div id="itPaper"><svg><use href="#i-pa"/></svg>유산지</div>
+    <div id="itSpoon"><svg><use href="#i-sp"/></svg>시약스푼</div>
+    <div id="itBottle"><svg><use href="#i-bt"/></svg><span id="itName">시약</span></div>
+    <div id="itWaste"><svg><use href="#i-wa"/></svg>폐시약비커</div>
+  </div>
+  <div class="msg" id="bMsg" aria-live="polite"></div>
+</section>
+<section class="q">
+  <p class="target">이번에 달 것: <span id="tName"></span> <b id="tVal"></b></p>
+  <p style="margin:0;font-size:14px;color:var(--soft)" id="tTol"></p>
+  <div class="row"><button class="btn" id="bDoor">문 열기</button><button class="btn ghost" id="bPaper">유산지 올리기</button><button class="btn ghost" id="bTare">TARE</button></div>
+  <div class="ctl2"><button class="hold" id="hAdd"><b>넣기</b><span>꾹 누르면 시약스푼으로 톡톡</span></button><button class="hold" id="hDel"><b>덜기</b><span>꾹 누르면 폐시약비커로</span></button></div>
+  <p class="hint2">짧게 톡 누르면 조금, 오래 누를수록 빨라져요. 키보드 ↑(넣기) ↓(덜기)도 돼요.</p>
+  <div class="fine" id="bFine"><button class="btn ghost sm" data-a="0.01">+0.01 g</button><button class="btn ghost sm" data-a="0.001">+0.001 g</button><button class="btn ghost sm" data-a="-0.01">−0.01 g</button><button class="btn ghost sm" data-a="-0.001">−0.001 g</button></div>
+  <div class="row"><button class="btn" id="bDone">다 달았어요</button><button class="btn ghost" id="bNew">다른 시약으로</button></div>
+  <ol class="chk" id="bChk"></ol>
+  <div class="res" id="bRes"></div>
+</section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-pa" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 6l14 14-14 14L6 20z"/><path d="M20 6v28M6 20h28" stroke-width="1.2" stroke-dasharray="2 2"/></g></symbol>
+  <symbol id="i-sp" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="20" cy="9" rx="5" ry="6"/><path d="M20 15v22"/></g></symbol>
+  <symbol id="i-bt" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M15 3h10v5l4 4v22a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V12l4-4z"/><path d="M14 18h12v9H14z" stroke-width="1.5"/></g></symbol>
+  <symbol id="i-wa" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h4v26a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7"/><path d="M16 18l8 8M24 18l-8 8"/></g></symbol>
+</defs></svg>
+
+<script type="module" src="/src/pipette/main.js"></script>
+</body>
+</html>
