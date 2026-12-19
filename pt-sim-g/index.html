@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화분기 실기 작업형 정밀 시뮬레이션 · 스마트 실험실</title>
+<meta name="description" content="화학분석기사 실기 작업형(인산염 흡광광도법)을 정밀 전자저울과 피펫필러로 연습해요. 14단계 실험부터 검량선·오차율 채점, 자유 연습실까지.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="화분기 실기 작업형 정밀 시뮬레이션">
+<meta property="og:description" content="화학분석기사 실기 작업형(인산염 흡광광도법)을 정밀 전자저울과 피펫필러로 연습해요. 14단계 실험부터 검량선·오차율 채점, 자유 연습실까지.">
+<meta property="og:url" content="https://hwabungi-pt-sim-g.vercel.app/">
+<meta property="og:image" content="https://hwabungi-pt-sim-g.vercel.app/thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:locale" content="ko_KR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="antialiased selection:bg-blue-700 selection:text-white">
+
+<!-- SVG 아이콘 스프라이트 -->
+<svg width="0" height="0" class="hidden" aria-hidden="true">
+  <defs>
+    <symbol id="i-vf" viewBox="0 0 44 44">
+      <path d="M18 4h8M19 4v14c-7 2.2-10 6.5-10 12a13 9 0 0 0 26 0c0-5.5-3-9.8-10-12V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 28a11 7 0 0 0 22 0c0-2.5-1.2-4.6-3.5-6h-15c-2.3 1.4-3.5 3.5-3.5 6z" fill="#38bdf8" opacity="0.22"/>
+      <path d="M17.5 11h9" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-vf-yellow" viewBox="0 0 44 44">
+      <path d="M18 4h8M19 4v14c-7 2.2-10 6.5-10 12a13 9 0 0 0 26 0c0-5.5-3-9.8-10-12V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 28a11 7 0 0 0 22 0c0-2.8-1.5-5-4-6.3H15c-2.5 1.3-4 3.5-4 6.3z" fill="#eab308" opacity="0.72"/>
+      <path d="M17.5 11h9" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-bk" viewBox="0 0 44 44">
+      <path d="M9 8h4v27a2.5 2.5 0 0 0 2.5 2.5h15A2.5 2.5 0 0 0 33 35V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13 22h20v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 13 35V22z" fill="#38bdf8" opacity="0.2"/>
+      <path d="M16 15h5M16 21h6M16 27h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-hp" viewBox="0 0 44 44">
+      <path d="M22 3v11M22 29v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="22" cy="21.5" rx="4.8" ry="7.5" fill="#38bdf8" fill-opacity="0.25" stroke="currentColor" stroke-width="2"/>
+      <path d="M18.5 8h7" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-mp" viewBox="0 0 44 44">
+      <path d="M19.5 3h5v33l-2.5 5-2.5-5z" fill="#38bdf8" fill-opacity="0.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M19.5 9h2.5M19.5 14h2.5M19.5 19h2.5M19.5 24h2.5M19.5 29h2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-fl" viewBox="0 0 44 44">
+      <circle cx="22" cy="14" r="9.5" fill="#f43f5e" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/>
+      <path d="M19 23.5h6v15h-6z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="22" cy="7.5" r="1.7" fill="#e11d48"/>
+      <circle cx="27.5" cy="28.5" r="1.7" fill="#1d4ed8"/>
+      <circle cx="22" cy="34.5" r="1.7" fill="#10b981"/>
+    </symbol>
+    <symbol id="i-bt" viewBox="0 0 44 44">
+      <path d="M16 4h12v5l4.5 4.5v23a2.5 2.5 0 0 1-2.5 2.5H14a2.5 2.5 0 0 1-2.5-2.5v-23L16 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="15" y="19" width="14" height="11" rx="1.5" fill="#1d4ed8" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-cy" viewBox="0 0 44 44">
+      <path d="M15 4h13M16.5 4v33M26.5 4v33M12 39h19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <rect x="16.5" y="21" width="10" height="16" fill="#38bdf8" opacity="0.22"/>
+      <path d="M16.5 11h4.5M16.5 17h4.5M16.5 23h4.5M16.5 29h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-bal" viewBox="0 0 44 44">
+      <rect x="5" y="28" width="34" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+      <ellipse cx="22" cy="23" rx="10" ry="3" fill="#94a3b8" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M22 26v2" stroke="currentColor" stroke-width="2"/>
+      <rect x="25" y="31" width="10" height="4" rx="1" fill="#10b981" fill-opacity="0.3" stroke="currentColor" stroke-width="1.3"/>
+      <path d="M5 7h34v21" fill="none" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="i-cu" viewBox="0 0 44 44">
+      <path d="M15 7h13v30H15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M15 17h13v20H15z" fill="#eab308" opacity="0.65"/>
+      <path d="M15 7l3.5-3.5h13L28 7M28 7v30l3.5-3.5v-30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-sq" viewBox="0 0 44 44">
+      <path d="M14 15h16v22a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 14 37z" fill="#38bdf8" fill-opacity="0.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M17.5 15v-3.5h9V15M22 11.5V6.5l10-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-sp" viewBox="0 0 44 44">
+      <ellipse cx="22" cy="10" rx="5.5" ry="6.5" fill="#94a3b8" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/>
+      <path d="M22 16.5v23" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-pa" viewBox="0 0 44 44">
+      <path d="M22 6l16 16-16 16L6 22z" fill="#f8fafc" fill-opacity="0.4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M22 6v32M6 22h32" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>
+    </symbol>
+    <symbol id="i-dr" viewBox="0 0 44 44">
+      <rect x="16.5" y="4" width="11" height="11" rx="5" fill="#f43f5e" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
+      <path d="M19.5 15h5v19l-2.5 5-2.5-5z" fill="#eab308" fill-opacity="0.35" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-rod" viewBox="0 0 44 44">
+      <path d="M11 36L33 7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-ti" viewBox="0 0 44 44">
+      <rect x="6" y="19" width="32" height="18" rx="2" fill="#10b981" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>
+      <path d="M16 19c0-6.5 2.5-11 6-13 3.5 2 6 6.5 6 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-wa" viewBox="0 0 44 44">
+      <path d="M9 8h4v27a2.5 2.5 0 0 0 2.5 2.5h15A2.5 2.5 0 0 0 33 35V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M18 19l10 10M28 19L18 29" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-set" viewBox="0 0 44 44">
+      <g fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M7 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M19 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M31 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M8 33h28" stroke-dasharray="2.5 3"/>
+      </g>
+    </symbol>
+    <symbol id="i-set-yellow" viewBox="0 0 44 44">
+      <circle cx="10.8" cy="22.5" r="4.2" fill="#fef08a" opacity="0.7"/>
+      <circle cx="22.8" cy="22.5" r="4.2" fill="#facc15" opacity="0.8"/>
+      <circle cx="34.8" cy="22.5" r="4.2" fill="#eab308" opacity="0.9"/>
+      <g fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M7 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M19 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M31 7h3v10c-3 1-4 3-4 5.5a4.8 4.8 0 0 0 9.6 0c0-2.5-1-4.5-4-5.5V7"/>
+        <path d="M8 33h28" stroke-dasharray="2.5 3"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 상단 헤더 & 15단계 네비게이션 -->
+<header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
+  <div class="max-w-[1420px] mx-auto px-3 sm:px-6 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shadow-sm shadow-blue-700/30 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v6.5L5.2 17.8A2 2 0 006.9 21h10.2a2 2 0 001.7-3.2L14 9.5V3"/>
+            <path stroke-linecap="round" d="M7.5 15h9" stroke="#eab308" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">화분기 실기 작업형 시뮬레이션</h1>
+            <span class="px-2 py-0.5 text-xs font-bold rounded-full bg-yellow-100 text-yellow-900 dark:bg-yellow-900/50 dark:text-yellow-300 border border-yellow-400/60">인산염(P₂O₅) 바나도몰리브덴산법</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">방풍문 정밀 계량 · 피펫필러 A/S/E 메니스커스 · 14단계 실험 · UV-VIS 검량선 채점</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+          <span class="text-slate-500 dark:text-slate-400">경과</span>
+          <span id="timerTxt" class="font-mono font-bold text-slate-800 dark:text-slate-200">00:00</span>
+          <span class="text-slate-300 dark:text-slate-600">|</span>
+          <span id="missTxt" class="text-rose-600 dark:text-rose-400 font-bold">실수 0번</span>
+        </div>
+
+        <button id="btnPractice" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-yellow-400/25 text-yellow-900 hover:bg-yellow-400/40 dark:bg-yellow-500/20 dark:text-yellow-300 dark:hover:bg-yellow-500/30 border border-yellow-500/50 transition">
+          피펫·전자저울 자유 연습실
+        </button>
+        <button id="btnGuide" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 transition">
+          처음이라면 사용법 보기
+        </button>
+        <button id="btnReset" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          초기화
+        </button>
+        <button id="btnTheme" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="다크 모드 전환" title="다크 모드 전환">
+          <svg class="w-4 h-4 hidden dark:block text-yellow-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-2.5">
+      <div class="flex items-center gap-3 mb-1.5">
+        <div class="flex-1 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="barFill" class="h-full bg-gradient-to-r from-blue-700 to-blue-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+        <span id="progTxt" class="text-xs font-bold font-mono text-blue-700 dark:text-blue-400 whitespace-nowrap">0 / 14 단계</span>
+      </div>
+      <ol id="stepNav" class="grid grid-cols-5 lg:grid-cols-15 gap-1 text-center" aria-label="15단계 진행 바"></ol>
+    </div>
+  </div>
+</header>
+
+<!-- 2단 워크벤치 그리드 -->
+<main class="max-w-[1420px] mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+  <!-- 좌측 패널 (5칸): 미니맵 + 기구·시약 트레이 -->
+  <div class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-[134px]">
+    <!-- 시험장 동선 SVG 미니맵 -->
+    <section id="mapQ" class="lab-panel p-4">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-700 animate-pulse"></span>
+          <h2 class="font-bold text-base">시험장 동선 미니맵</h2>
+        </div>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">3번 수험생 자리</span>
+      </div>
+
+      <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-1.5">
+        <svg class="w-full h-auto block select-none" viewBox="0 0 600 320" role="img" aria-label="시험장 약도">
+          <rect x="4" y="4" width="592" height="312" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="2"/>
+          <rect class="map-zone" data-z="bal" x="16" y="16" width="184" height="44" rx="6"/>
+          <text x="108" y="43" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="700">저울대 · 시약대</text>
+          <rect class="map-zone" x="214" y="16" width="186" height="44" rx="6"/>
+          <text x="307" y="43" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="600" opacity="0.8">감독관석</text>
+          <rect class="map-zone" x="516" y="16" width="68" height="46" rx="6"/>
+          <text x="550" y="43" text-anchor="middle" fill="currentColor" font-size="11.5" opacity="0.7">대기장소</text>
+          <rect class="map-zone" data-z="uv" x="524" y="76" width="60" height="84" rx="6"/>
+          <text x="554" y="114" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">UV</text>
+          <text x="554" y="132" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">VIS</text>
+          <rect class="map-zone" data-z="seat" x="58" y="88" width="262" height="72" rx="6"/>
+          <rect x="190" y="125" width="128" height="33" rx="4" fill="#1d4ed8" fill-opacity="0.18"/>
+          <path d="M189 88v72M58 124h262" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="3 3"/>
+          <text x="123" y="112" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">2번</text>
+          <text x="254" y="112" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">1번</text>
+          <text x="123" y="147" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">4번</text>
+          <text x="254" y="147" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="800">3번 (내 자리)</text>
+          <rect class="map-zone" x="58" y="216" width="262" height="72" rx="6"/>
+          <path d="M189 216v72M58 252h262" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="3 3"/>
+          <text x="123" y="240" text-anchor="middle" fill="currentColor" font-size="13" opacity="0.7">6번</text>
+          <text x="254" y="240" text-anchor="middle" fill="currentColor" font-size="13" opacity="0.7">5번</text>
+          <text x="123" y="275" text-anchor="middle" fill="currentColor" font-size="13" opacity="0.7">8번</text>
+          <text x="254" y="275" text-anchor="middle" fill="currentColor" font-size="13" opacity="0.7">7번</text>
+          <rect class="map-zone" data-z="sink" x="336" y="88" width="46" height="72" rx="6"/>
+          <text x="359" y="128" text-anchor="middle" fill="currentColor" font-size="11.5" opacity="0.8">개수대</text>
+          <rect class="map-zone" x="336" y="216" width="46" height="72" rx="6"/>
+          <text x="359" y="256" text-anchor="middle" fill="currentColor" font-size="11.5" opacity="0.8">개수대</text>
+          <circle class="map-zone" cx="416" cy="124" r="17"/>
+          <text x="416" y="128" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">DW</text>
+          <circle class="map-zone" cx="416" cy="252" r="17"/>
+          <text x="416" y="256" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">DW</text>
+          <rect class="map-zone" data-z="hood" x="516" y="182" width="68" height="122" rx="6"/>
+          <text x="550" y="240" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">후드</text>
+          <text x="550" y="258" text-anchor="middle" fill="#e11d48" font-size="11" font-weight="600">질산·염산</text>
+          <g id="meAvatar" style="transform:translate(254px,196px)">
+            <g id="meBody">
+              <ellipse cx="0" cy="3" rx="13" ry="4.5" fill="rgba(15,23,42,0.22)"/>
+              <path d="M-10 0c0-14 4.5-21 10-21s10 7 10 21z" fill="#1d4ed8"/>
+              <circle cx="0" cy="-28" r="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="-2.5" cy="-29" r="1.2" fill="#0f172a"/>
+              <circle cx="2.5" cy="-29" r="1.2" fill="#0f172a"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <p id="whereTxt" class="mt-2 text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5 flex-wrap"></p>
+    </section>
+
+    <!-- 기구 · 시약 · 용액 카드 트레이 -->
+    <section id="trayQ" class="lab-panel p-4 flex flex-col">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-bold text-base">기구 · 시약 트레이</h2>
+        <span class="text-xs text-slate-500 dark:text-slate-400">카드를 눌러 실험대에 올리세요</span>
+      </div>
+
+      <div class="flex gap-1.5 mb-3 overflow-x-auto pb-1 text-xs font-semibold" id="trayTabs">
+        <button data-cat="all" class="tray-cat-btn px-2.5 py-1.5 rounded-lg bg-blue-700 text-white">전체</button>
+        <button data-cat="tools" class="tray-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">기구 (13)</button>
+        <button data-cat="reag" class="tray-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">시약 (6)</button>
+        <button data-cat="sol" class="tray-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">제조 용액 <span id="solCountBadge" class="ml-0.5 px-1.5 rounded-full bg-yellow-500 text-slate-950 font-extrabold text-[10px]">0</span></button>
+        <button data-cat="fix" class="tray-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">고정 기구</button>
+      </div>
+
+      <div class="overflow-y-auto max-h-[420px] pr-1 space-y-4" id="trayScroll">
+        <div data-sec="sol">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-yellow-700 dark:text-yellow-400 mb-2 flex items-center gap-1.5">
+            <span>내가 만든 용액</span><span class="h-px flex-1 bg-yellow-300/70 dark:bg-yellow-900/50"></span>
+          </h3>
+          <p id="solEmpty" class="text-xs text-slate-400 py-2 px-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700">아직 제조된 용액이 없습니다. 단계를 끝내면 생성됩니다.</p>
+          <div id="gSol" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+        <div data-sec="tools">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1.5">
+            <span>기구</span><span class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></span>
+          </h3>
+          <div id="gTools" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+        <div data-sec="reag">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1.5">
+            <span>시약</span><span class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></span>
+          </h3>
+          <div id="gReag" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+        <div data-sec="fix">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1.5">
+            <span>구역별 고정 기구</span><span class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mb-2">해당 구역(저울대·후드·실험대)에 가면 자동으로 실험대에 배치됩니다.</p>
+          <div id="gFix" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 우측 패널 (7칸): 현재 단계 지시서 + [실험대] / [답안지] -->
+  <div class="lg:col-span-7 flex flex-col gap-5">
+    <section id="stepQ" class="lab-panel p-5 sm:p-6 relative overflow-hidden" aria-live="polite"></section>
+
+    <section id="benchQ" class="lab-panel p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+        <div class="flex gap-2" role="tablist">
+          <button id="tBench" role="tab" aria-selected="true" class="px-4 py-2 rounded-xl text-sm font-bold transition bg-blue-700 text-white shadow-sm">
+            실험대 워크벤치
+          </button>
+          <button id="tSheet" role="tab" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1.5">
+            <span>답안지 · 검량선</span>
+            <span id="sheetBadge" class="hidden w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping"></span>
+          </button>
+        </div>
+        <span id="stationTag" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">위치: 3번 자리 앞</span>
+      </div>
+
+      <!-- 실험대 탭 -->
+      <div id="pBench">
+        <div id="stage" class="workbench-stage relative min-h-[210px] flex items-end justify-center flex-wrap gap-3 sm:gap-5 px-4 pt-6 pb-10"></div>
+        <!-- 정밀 조작 시뮬레이터 마운트 영역 (전자저울 / 피펫·필러) -->
+        <div id="precisionLab" class="mt-4"></div>
+        <!-- 일반 단계 컨트롤 영역 -->
+        <div id="benchCtl" class="mt-4"></div>
+      </div>
+
+      <!-- 답안지 탭 -->
+      <div id="pSheet" hidden class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/50 rounded-xl p-3">
+          <p id="sheetWait" class="text-xs sm:text-sm text-blue-800 dark:text-blue-200 font-medium">
+            흡광도는 마지막 측정 단계(D-2) 완료 시 자동 입력됩니다. 실측값을 직접 입력해 연습할 수도 있습니다.
+          </p>
+          <div class="flex items-center gap-2 text-sm font-bold">
+            <label for="massIn" class="whitespace-nowrap">미지시료 질량 <span class="font-mono text-blue-700 dark:text-blue-400">x</span> =</label>
+            <input id="massIn" type="number" step="0.0001" min="0.01" inputmode="decimal" placeholder="0.2500" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-mono text-right focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <span>g</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-2.5 px-4 text-left">시료 구분</th>
+                <th class="py-2.5 px-4 text-right">표준 농도 (ppm, P₂O₅)</th>
+                <th class="py-2.5 px-4 text-right">흡광도 (Abs, 470 nm)</th>
+              </tr>
+            </thead>
+            <tbody id="absBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+          </table>
+        </div>
+
+        <div id="ans" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">검량선 (Calibration Curve) 실시간 그래프</span>
+            <span class="text-[11px] text-slate-400">파랑: 표준용액 · 분홍: 미지시료</span>
+          </div>
+          <div id="fig" class="relative w-full h-[300px]">
+            <svg id="chart" class="w-full h-full block" role="img" aria-label="검량선 그래프"></svg>
+          </div>
+        </div>
+
+        <details class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-3.5 text-xs sm:text-sm bg-slate-50/60 dark:bg-slate-800/40">
+          <summary class="font-bold cursor-pointer text-slate-700 dark:text-slate-200 select-none">공식 보기 및 수식 입력 안내</summary>
+          <div class="mt-3 space-y-1.5 text-slate-600 dark:text-slate-300 font-mono text-xs sm:text-[13px] leading-relaxed">
+            <p>• 기울기 m = (nΣxy − ΣxΣy) ÷ (nΣx² − (Σx)²)</p>
+            <p>• 절편 b = (Σx²Σy − ΣxΣxy) ÷ (nΣx² − (Σx)²)</p>
+            <p>• 상관계수 r = (nΣxy − ΣxΣy) ÷ √((nΣx² − (Σx)²)(nΣy² − (Σy)²))</p>
+            <p>• 미지시료 농도 C (ppm) = (미지시료 흡광도 − b) ÷ m</p>
+            <p>• 인산(P₂O₅) 함량 (%) = C × (100 ÷ 5) × 1 L ÷ 1000 ÷ x × 100</p>
+            <p>• 오차율 (%) = |측정 함량 − 61.70| ÷ 61.70 × 100 <span class="font-sans text-slate-400">(이론 인산 함량 61.70%)</span></p>
+            <p class="font-sans text-blue-700 dark:text-blue-400 pt-1">💡 입력칸에는 숫자 대신 수식도 바로 쓸 수 있습니다. 예: <code>(0.195-0.004)/0.0285</code>, <code>sqrt(2)</code>, <code>2^3</code></p>
+          </div>
+        </details>
+
+        <div class="flex flex-wrap gap-2.5">
+          <button id="grade" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition">채점하기</button>
+          <button id="reveal" class="px-4 py-2.5 rounded-xl font-bold text-sm border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">정답 보기</button>
+        </div>
+        <div id="score" class="hidden rounded-xl p-4 border"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="max-w-[1420px] mx-auto px-4 sm:px-6 pb-20 lg:pb-8 text-xs text-slate-400">
+  개인 공부 정리를 바탕으로 만든 연습용 시뮬레이션입니다. 시약 양과 순서는 실제 시험 공지와 다를 수 있으니 공개문제를 꼭 함께 확인하세요. 흡광도는 실험 오차를 반영한 가상 수치입니다.
+</footer>
+
+<!-- 모바일 하단 고정 독 -->
+<div id="dock" class="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-4 py-2.5 hidden items-center justify-between gap-2 shadow-lg">
+  <span id="dockTxt" class="text-xs font-bold text-slate-600 dark:text-slate-300">실험대에 0개</span>
+  <div class="flex items-center gap-2">
+    <button id="dHint" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600">힌트</button>
+    <button id="dCheck" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white">확인</button>
+  </div>
+</div>
+
+<!-- 모달 1: 사용법 가이드 -->
+<div id="modalGuide" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+  <div class="lab-panel max-w-lg w-full p-6 relative">
+    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+      <h3 class="text-lg font-extrabold">처음이라면 사용법 보기 (30초)</h3>
+      <button class="close-modal p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="닫기">✕</button>
+    </div>
+    <div class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+      <p>화학분석기사 실기 작업형(인산염 흡광광도법)을 실제 기구 조작 감각으로 연습하는 시뮬레이션입니다.</p>
+      <ol class="list-decimal pl-5 space-y-2">
+        <li><b>지시서 확인:</b> 상단 패널에서 단계 설명과 <span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 font-bold text-xs">할 일</span>을 먼저 읽습니다.</li>
+        <li><b>정밀 전자저울 계량:</b> 방풍문을 열고 유산지를 접어 올린 뒤 <b>문을 닫고 TARE</b>를 누릅니다. 문이 열려 있으면 기류로 숫자가 흔들려 안정화(`*`)되지 않습니다. 과량 투입 시 덜어낸 시약은 반드시 <b>폐시약비커</b>로 버립니다.</li>
+        <li><b>정밀 피펫 & 피펫필러:</b> <b>[A]</b>로 고무구 공기를 빼고, <b>[S]</b>를 길게 눌러 빨아올린 뒤 <b>3배 확대경</b>에서 오목 메니스커스 하단을 표선에 맞춥니다. 공세척 2회 후 부피플라스크 기벽에 대고 자연 유하로 배출합니다.</li>
+        <li><b>답안지 채점:</b> 14단계 완료 후 <b>[답안지 · 검량선]</b> 탭에서 수식 또는 숫자로 계산값을 입력해 채점받으세요.</li>
+      </ol>
+    </div>
+    <div class="mt-5 flex justify-end">
+      <button class="close-modal px-5 py-2 rounded-xl bg-blue-700 text-white text-sm font-bold">실험 시작하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 모달 2: 피펫 · 전자저울 자유 연습실 -->
+<div id="modalPractice" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+  <div class="lab-panel max-w-4xl w-full p-5 sm:p-6 max-h-[92vh] overflow-y-auto relative">
+    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+      <div>
+        <h3 class="text-lg font-extrabold">피펫 · 전자저울 자유 연습실</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">본 실험과 동일한 물리 엔진(기류 흔들림·유산지 접기·A/S/E 연속 밸브·메니스커스 확대경)으로 무한 연습하세요.</p>
+      </div>
+      <button class="close-modal p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="flex gap-2 mb-4">
+      <button id="pTabPip" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 text-white">피펫 · 피펫필러 정밀 연습</button>
+      <button id="pTabBal" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전자저울 정밀 계량 연습</button>
+    </div>
+
+    <div id="freeLabMount"></div>
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
