@@ -8,59 +8,18 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="화분기 실기 작업형 시뮬레이션">
 <meta property="og:description" content="화학분석기사 실기 작업형(인산염 흡광광도법)을 클릭으로 연습해요. 기구 고르기, 저울 달기, 피펫 조작부터 검량선·오차율 계산까지.">
-<meta property="og:url" content="https://posot-it.github.io/hwabungi-sim/">
-<meta property="og:image" content="https://posot-it.github.io/hwabungi-sim/thumb.png">
+<meta property="og:url" content="https://hwabungi-pt-sim.vercel.app/">
+<meta property="og:image" content="https://hwabungi-pt-sim.vercel.app/thumb.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="ko_KR">
-<meta name="claude:search" content="화학분석기사 실기 작업형(인산염 흡광광도법)을 클릭으로 연습하는 웹 시뮬레이션. 시험장 약도 위에서 캐릭터가 저울대, 후드, 실험대, UV-VIS로 움직이고, 단계마다 기구와 시약 카드를 골라 실험대에서 붓고 흔드는 소꿉놀이를 한다. 답안지에 공식이나 숫자를 넣어 검량선, 인산 함량, 오차율을 직접 계산하고 채점받는다. 공책 위 종이 카드 느낌의 실험 연습 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: 친구가 공책에 정리해 준 연습장, 다정하고 가벼움
-   IDEA: 스프링 공책 위에 오려 붙인 종이 기구 카드와 손으로 그린 시험장 약도
-   PICTURE: 약도 위를 걷는 나, 실험대 위에서 기울고 흔들리는 기구
-   COLOUR and TYPE: 공책 흰 종이 + 파란 줄 + 빨간 여백선, 형광 노랑과 분홍 / Gaegu 손글씨 + Noto Sans KR
-   LAYOUT: 2x2 (약도 | 기구 / 단계 | 실험대·답안지), 폰은 약도→단계→기구→실험대 */
-:root{color-scheme:light dark;--bg:light-dark(#fdfcf8,#191c22);--paper:light-dark(#ffffff,#22262e);--ink:light-dark(#1f2530,#e8ebf1);--soft:light-dark(#5d6573,#a3abb9);--rule:light-dark(#dfe8f4,#2f3746);--margin:light-dark(#f0a7a7,#7a3c44);--pen:light-dark(#2463c9,#7fb0ff);--hl:light-dark(#ffe45c,#6b5a00);--pink:light-dark(#ff4f8b,#ff8fb4);--ok:light-dark(#1f8a4c,#5fd394);--bad:light-dark(#d0384b,#ff7b8a);--liq:light-dark(#f5c518,#e0b100);--shadow:light-dark(rgba(30,40,60,.14),rgba(0,0,0,.45))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}
-.hand{font-family:Gaegu,"Noto Sans KR",cursive;font-weight:700}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(3vw,12px);padding-right:max(3vw,12px)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
 </head>
 <body>
 
-<style>
-.top{padding-top:16px;padding-bottom:8px;display:flex;flex-wrap:wrap;align-items:end;gap:6px 18px;border-bottom:2px solid var(--margin)}
-.top h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;flex:1 1 380px}
-.top a{color:var(--pen);font-size:15px;font-weight:700}
-.prog{display:flex;align-items:center;gap:12px;flex:1 1 100%;flex-wrap:wrap}
-.bar{flex:1 1 220px;height:10px;border-radius:5px;background:var(--rule);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--pen);transition:width .4s}
-.meta{font-size:14px;color:var(--soft);white-space:nowrap}
-.steps{flex:1 1 100%;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:10px 8px;list-style:none;margin:4px 0 0;padding:4px 0 6px}
-@media(max-width:860px){.steps{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.steps li{position:relative;text-align:center;font-size:11.5px;line-height:1.2;padding:5px 2px;border:1.5px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--soft);word-break:keep-all}
-.steps li b{display:block;font-family:Gaegu,cursive;font-size:16px;color:var(--ink);line-height:1.1}
-.steps li+li::before{content:"";position:absolute;right:100%;top:50%;width:8px;height:2px;background:var(--soft)}
-@media(max-width:860px){.steps li:nth-child(5n+1)::before{display:none}}
-.steps li.done{border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok)}
-.steps li.done b{color:var(--ok)}
-.steps li.done+li::before{background:var(--ok)}
-.steps li[aria-current=step]{background:var(--hl);border-color:var(--ink);color:var(--ink);font-weight:700}
-.guide{flex:1 1 100%;margin-top:4px;background:var(--paper);border:1.5px dashed var(--pen);border-radius:6px;padding:8px 14px;font-size:15px}
-.guide summary{cursor:pointer;font-weight:700;color:var(--pen);min-height:32px;display:flex;align-items:center}
-.guide p{margin:6px 0}.guide ol{margin:6px 0;padding-left:1.4em}.guide li{margin:3px 0}
-.guide .warn{font-size:13.5px;color:var(--soft)}
-.guide b{background:linear-gradient(transparent 60%,var(--hl) 60%)}
-</style>
 <header class="wrap top">
   <h1 class="hand">화분기 실기 작업형 시뮬레이션</h1>
   <a href="pipette.html" id="pipLink">피펫 · 저울 따로 연습하기 →</a>
@@ -78,35 +37,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-of
   <ol class="steps" id="stepNav" aria-label="단계 목차"></ol>
 </header>
 
-<style>
-.app{display:grid;grid-template-columns:minmax(0,5.5fr) minmax(0,4.5fr);gap:18px;padding-top:16px;padding-bottom:28px;align-items:start}
-.colR{order:1}.colL{order:2}
-.colL{position:sticky;top:12px;height:calc(100vh - 24px);min-height:640px;display:flex;flex-direction:column;gap:14px}
-.colR{display:flex;flex-direction:column;gap:18px}
-@media(min-width:861px){#mapQ{flex:4 1 0;min-height:0;display:flex;flex-direction:column}#mapQ .map{flex:1 1 0;min-height:0;height:100%}#trayQ{flex:6 1 0;min-height:0}#trayQ .trayScroll{flex:1 1 0;max-height:none;min-height:0}}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.colL,.colR{display:contents}#mapQ{order:1}#stepQ{order:2}#benchQ{order:3}#trayQ{order:4}}
-@media(max-width:860px){body{padding-bottom:76px}}
-.q{background:var(--paper);border:1.5px solid var(--rule);border-radius:4px;box-shadow:0 5px 16px var(--shadow);position:relative;padding:14px 16px}
-.q>h3{font-size:21px;margin:0 0 6px;line-height:1.2}
-.q>h3 small{font-family:"Noto Sans KR",sans-serif;font-weight:400;font-size:13px;color:var(--soft);margin-left:6px}
-</style>
 
 <main class="wrap app">
 <div class="colL">
-<style>
-#mapQ{}
-.map{width:100%;height:auto;display:block}
-.map .room{fill:none;stroke:var(--ink);stroke-width:2}
-.map .z{fill:var(--paper);stroke:var(--soft);stroke-width:1.4}
-.map .z.hot{fill:var(--hl);stroke:var(--ink)}
-.map text{fill:var(--ink);font-family:Gaegu,"Noto Sans KR",cursive;font-weight:700;font-size:15px}
-.map text.sm{font-size:12px;fill:var(--soft);font-family:"Noto Sans KR",sans-serif;font-weight:400}
-.map .seat1{fill:color-mix(in srgb,var(--pink) 25%,var(--paper))}
-#me{transition:transform .9s ease-in-out}
-#me.walk #meBody{animation:bob .3s infinite alternate}
-@keyframes bob{to{transform:translateY(-3px)}}
-.where{font-size:13px;color:var(--soft);margin:4px 0 0}
-</style>
 <section class="q" id="mapQ"><h3 class="hand">시험장 약도<small>나는 3번 자리 앞</small></h3>
 <svg class="map" viewBox="0 0 600 330" role="img" aria-label="시험장 약도와 내 위치">
   <rect class="room" x="4" y="4" width="592" height="322" rx="6"/>
@@ -135,27 +68,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-of
 <p class="where" id="whereTxt"></p>
 </section>
 
-<style>
-#trayQ{display:flex;flex-direction:column}
-.trayScroll{overflow:auto;max-height:520px;padding:10px 4px 4px;margin:0 -4px}
-@media(max-width:860px){.trayScroll{max-height:none}}
-.tray h4{font-size:17px;margin:4px 0 6px;color:var(--soft)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:10px;margin-bottom:12px}
-.card{position:relative;background:var(--paper);border:1.5px solid var(--rule);border-radius:3px;padding:6px 4px 5px;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 2px 5px var(--shadow);transition:transform .15s,box-shadow .15s;text-align:center;overflow:visible}
-.card>span{width:100%}.card>.n{width:auto}
-.card:nth-child(3n){transform:rotate(-1.2deg)}.card:nth-child(3n+1){transform:rotate(.9deg)}
-.card svg{width:36px;height:36px;color:var(--ink)}
-.card .n{position:absolute;left:4px;top:1px;font-size:11px;color:var(--soft)}
-.card .l{font-family:Gaegu,cursive;font-weight:700;font-size:15px;line-height:1.05;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}
-.card .s{font-size:11px;color:var(--soft);line-height:1.2;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
-.card.on{transform:translateY(-4px) rotate(0);box-shadow:0 10px 18px var(--shadow);border-color:var(--pen)}
-.card.on::after{content:"";position:absolute;top:-8px;left:50%;width:40px;height:14px;margin-left:-20px;background:var(--hl);opacity:.85;transform:rotate(-4deg)}
-.card.sol svg{color:var(--pen)}
-.card.fixed{border-style:dashed;opacity:.7;cursor:default;box-shadow:none}
-.card.new{animation:pop .5s}
-@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}}
-.locked{font-size:13px;color:var(--soft);margin:0 0 10px}
-</style>
 <section class="q tray" id="trayQ"><h3 class="hand">기구 · 시약 고르기<small>카드를 눌러 실험대에 올려요</small></h3>
   <div class="trayScroll">
     <h4 class="hand">기구</h4><div class="grid" id="gTools"></div>
@@ -167,84 +79,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-of
 
 </div>
 <div class="colR">
-<style>
-#stepQ{padding-left:34px}
-#stepQ::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid var(--margin)}
-.code{display:inline-block;background:var(--hl);padding:0 10px;border-radius:3px;font-size:19px;transform:rotate(-1.5deg)}
-#stepQ h2{font-size:30px;line-height:1.1;margin:6px 0 4px}
-.easy{color:var(--pen);font-size:15px;margin:0 0 8px}
-.todo{margin:8px 0 6px;font-size:14.5px;font-weight:700}.todo span{display:inline-block;background:var(--pink);color:#fff;border-radius:4px;padding:0 7px;margin-right:4px;font-size:13px}
-.how{margin:0 0 10px}
-.calc{margin-top:12px;padding:10px 12px;border:1.5px dashed var(--pen);border-radius:6px;font-size:15px}
-.calc b{color:var(--pen)}
-.calc .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
-.calc input{width:110px}
-.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.btn{min-height:44px;padding:8px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn.sm{min-height:40px;padding:6px 12px;font-size:15px}
-input.f{font:inherit;font-size:16px;padding:6px 8px;border:1.5px solid var(--soft);border-radius:5px;background:var(--paper);color:var(--ink)}
-.fb{margin-top:12px;padding:10px 12px;border-radius:6px;font-size:15px;display:none}
-.fb.show{display:block}
-.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border-left:4px solid var(--ok)}
-.fb.no{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left:4px solid var(--bad)}
-.fb b{display:block}
-.tip{margin-top:6px;font-size:14px}.tip strong{color:var(--pink)}
-.shake{animation:sh .35s}
-@keyframes sh{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
-.mk{font-weight:700}.mk.o{color:var(--ok)}.mk.x{color:var(--bad)}
-</style>
 <section class="q" id="stepQ" aria-live="polite"></section>
 
-<style>
-#benchQ{}
-.tabs{display:flex;gap:6px;margin:-4px 0 10px}
-.tab{min-height:40px;padding:4px 16px;border:1.5px solid var(--rule);border-bottom:none;border-radius:8px 8px 0 0;background:transparent;font-family:Gaegu,cursive;font-weight:700;font-size:19px}
-.tab[aria-selected=true]{background:var(--hl);border-color:var(--ink)}
-.stage{position:relative;min-height:210px;border-radius:6px;background:linear-gradient(transparent 72%,color-mix(in srgb,var(--soft) 22%,transparent) 72% 74%,color-mix(in srgb,var(--soft) 10%,transparent) 74%);display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;gap:6px 14px;padding:16px 10px 38px}
-.stage .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:15px;text-align:center;padding:20px}
-.it{display:flex;flex-direction:column;align-items:center;gap:2px;transform-origin:50% 90%}
-.it svg{width:64px;height:64px;color:var(--ink)}
-.it.main svg{width:84px;height:84px;color:var(--pen)}
-.it span{font-size:12px;color:var(--soft);max-width:90px;text-align:center;line-height:1.2}
-.readout{font:700 18px/1 ui-monospace,monospace;background:#1d2b22;color:#8ff0a4;padding:4px 8px;border-radius:4px;margin-bottom:4px}
-.a-pour{animation:pour 1.2s ease-in-out}@keyframes pour{35%,65%{transform:rotate(-48deg) translateX(-10px)}}
-.a-mix{animation:mix .9s}@keyframes mix{20%{transform:rotate(-14deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(8deg)}}
-.a-flip{animation:flip 1.4s ease-in-out}@keyframes flip{40%,60%{transform:translateY(-30px) rotate(180deg)}}
-.a-fill{animation:fill 1s}@keyframes fill{30%{transform:translateY(-14px)}60%{transform:translateY(0) scale(1.06)}}
-.a-wait{animation:wait 1.6s}@keyframes wait{50%{opacity:.4;transform:scale(.95)}}
-.a-squeeze{animation:sq .8s}@keyframes sq{40%{transform:scaleX(1.15) scaleY(.85)}}
-.stageMsg{position:absolute;bottom:6px;left:10px;right:10px;text-align:center;font-family:Gaegu,cursive;font-weight:700;font-size:20px;color:var(--pink);min-height:24px}
-.opts{display:grid;gap:8px;margin-top:12px}
-.opt{text-align:left;padding:9px 12px;border:1.5px dashed var(--soft);border-radius:6px;background:var(--paper);min-height:44px;font-size:15px}
-.opt.used{opacity:.35;border-style:solid}
-.wbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.weigh .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.wnote{font-size:14px;color:var(--soft);margin:10px 0 0}
-.seq{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px;counter-reset:s}
-.seq li{counter-increment:s;padding:6px 10px 6px 36px;border-radius:6px;background:var(--hl);position:relative;font-size:14.5px}
-.seq li::before{content:counter(s);position:absolute;left:12px;top:4px;font-family:Gaegu,cursive;font-weight:700;font-size:19px}
-</style>
-<style>
-.sheet{font-size:15px}
-.sheet table{width:100%;border-collapse:collapse}
-.sheet th,.sheet td{padding:5px 4px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
-.sheet td.num,.sheet th.num{text-align:right;white-space:nowrap}
-.sheet .abs{width:86px;text-align:right}
-.ans{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin-top:12px}
-.ans label{font-weight:500}
-.ans input{width:100%}
-.ans .v{grid-column:2/4;font-size:13px;color:var(--soft);margin-top:-6px}
-.ans .mk{min-width:1.5em;text-align:center}
-.ans input.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--paper))}.ans input.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--paper))}.ans .v b.ansT{color:var(--bad)}.ans .mk{font-size:20px}
-@media(max-width:420px){.ans{grid-template-columns:minmax(0,1fr) auto}.ans label{grid-column:1/3}.ans .v{grid-column:1/3}}
-details.fx{margin-top:12px;border:1.5px dashed var(--soft);border-radius:6px;padding:8px 12px}
-details.fx summary{cursor:pointer;font-weight:700}
-.fx p{margin:6px 0;font-size:14.5px}
-.figSlot{grid-column:1/-1}.fig{position:relative;min-height:300px;margin:4px 0 6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.score{margin-top:12px;padding:12px;border-radius:6px;background:color-mix(in srgb,var(--pink) 12%,transparent);display:none}
-.score.show{display:block}
-.score .big{font-family:Gaegu,cursive;font-weight:700;font-size:40px;line-height:1;color:var(--pink)}
-.wait{color:var(--soft);font-size:14px}
-</style>
 <section class="q" id="benchQ">
   <div class="tabs" role="tablist"><button class="tab" role="tab" id="tBench" aria-selected="true">실험대</button><button class="tab" role="tab" id="tSheet" aria-selected="false">답안지</button></div>
   <div id="pBench"><div class="stage" id="stage"></div><div id="benchCtl"></div></div>
@@ -270,12 +106,6 @@ details.fx summary{cursor:pointer;font-weight:700}
 </div>
 </main>
 
-<style>
-.dock{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:2px solid var(--margin);padding:10px max(3vw,12px);display:none;align-items:center;gap:10px;justify-content:flex-end;z-index:5}
-.dock span{margin-right:auto;font-size:14px;color:var(--soft)}
-@media(max-width:860px){.dock.on{display:flex}}
-.foot{font-size:13px;color:var(--soft);padding-bottom:30px}
-</style>
 <p class="wrap foot">개인 공부 정리를 바탕으로 만든 연습용 시뮬레이션이에요. 시약 양과 순서는 실제 시험 공지와 다를 수 있으니 공개문제를 꼭 함께 확인하세요. 흡광도는 가상의 값이에요.</p>
 <div class="dock" id="dock"><span id="dockTxt">실험대에 0개</span><button class="btn ghost sm" id="dHint">힌트</button><button class="btn sm" id="dCheck">확인</button></div>
 
@@ -299,245 +129,6 @@ details.fx summary{cursor:pointer;font-weight:700}
   <symbol id="i-set" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6h3v10c-3 1-4 3-4 5a4.5 3 0 0 0 9 0c0-2-1-4-4-5V6"/><path d="M17 6h3v10c-3 1-4 3-4 5a4.5 3 0 0 0 9 0c0-2-1-4-4-5V6"/><path d="M28 6h3v10c-3 1-4 3-4 5a4.5 3 0 0 0 9 0c0-2-1-4-4-5V6"/><path d="M8 30h24" stroke-dasharray="2 3"/></g></symbol>
 </defs></svg>
 
-<script>
-{
-const FIXED=[['balance','전자저울','저울대 고정','bal'],['paper','유산지','저울대 고정','pa'],['spoon','시약스푼','저울대 고정','sp'],['wasteR','폐시약비커','저울대 고정','wa'],['cyl','메스실린더','후드 고정','cy'],['squeeze','스퀴즈보틀','실험대 고정 · 증류수','sq'],['kim','킴테크','실험대 고정 · 닦는 휴지','ti']];
-const TOOLS=[['rod','유리막대','','rod'],['b250','250 mL 비커','폐액비커로 사용','bk'],['b800','800 mL 비커','증류수 담기','bk'],['f1000','부피플라스크','1000 mL × 2','vf'],['f500','부피플라스크','500 mL','vf'],['f100','부피플라스크','100 mL × 6','vf'],['hp5','홀피펫','5 mL','hp'],['hp10','홀피펫','10 mL','hp'],['mp10','메스피펫','10 mL','mp'],['mp20','메스피펫','20 mL','mp'],['filler','피펫필러','A · S · E','fl'],['dropper','스포이드','','dr'],['cuv','큐벳','× 5','cu']];
-const REAG=[['mo','몰리브덴산암모늄','(NH₄)₆Mo₇O₂₄ ·4H₂O','bt'],['va','메타바나드산암모늄','NH₄VO₃','bt'],['kh','인산이수소칼륨','KH₂PO₄ (표준)','bt'],['unk','미지시료','NH₄H₂PO₄','bt'],['hno3','질산','후드 안','bt'],['hcl','염산','후드 안','bt']];
-const SOLS={solA:['발색시약 A','500 mL','vf'],s1000:['표준용액','1000 ppm','vf'],sC1:['미지용액 C-1','1000 mL','vf'],sC2:['희석 미지 C-2','100 mL','vf'],s100:['표준용액','100 ppm','vf'],stds:['blank·5·10·15','ppm 4개','set'],sD:['측정용 용액','5개 완성','set']};
-const LOC={seat:[255,203,'3번 자리 앞'],bal:[104,87,'저울대·시약대'],hood:[492,272,'후드'],uv:[492,128,'UV-VIS (감독관 측정)'],sink:[372,203,'개수대']};
-
-const STEPS=[
- {code:'기본기',title:'저울 사용 순서',loc:['bal'],easy:'무게를 다는 건 모든 단계의 시작이에요. 순서부터 손에 익혀요.',how:'실험대의 동작 버튼을 순서대로 눌러 보세요.',type:'order',bench:['balance','paper','spoon'],main:'balance',
-  acts:[['유산지를 두 번 접었다 펴서 저울에 올린다','paper'],['문을 닫고 TARE를 눌러 0으로 맞춘다','tare'],['시약스푼으로 시약을 조금씩 덜어 올린다','weigh'],['문을 닫고 값을 확인한다 (목표값 ±0.0005 g)','ok']],
-  tip:'유산지째로 영점을 맞춰야 시약 무게만 잴 수 있어요. 바람 때문에 숫자가 흔들리니 읽을 땐 꼭 문 닫기.'},
- {code:'A-1',title:'몰리브덴산암모늄 녹이기',loc:['bal','seat'],easy:'쉽게 말하면, 인과 만나면 노랗게 변하는 발색시약의 첫 번째 재료를 물에 녹이는 단계예요.',how:'몰리브덴산암모늄 13.50 g을 달아 250 mL 비커에 넣고, 증류수 150 mL 정도를 부어 유리막대로 저어 녹여요.',type:'pick',
-  req:['mo','b250','rod'],ok:['b800'],weigh:['mo','13.50'],main:'b250',anim:'mix',msg:'휘휘 저어 녹이는 중',tip:'다 녹은 용액은 A-3에서 부피플라스크로 옮겨요. 다 쓴 250 mL 비커는 그 뒤로 폐액비커으로 써요.'},
- {code:'A-2',title:'메타바나드산암모늄 녹이기',loc:['bal','seat'],easy:'발색시약의 두 번째 재료예요. 이번엔 비커가 아니라 500 mL 부피플라스크에 바로 넣어요.',how:'메타바나드산암모늄 0.56 g을 500 mL 부피플라스크에 넣고 증류수 150 mL 정도를 넣어 흔들어 녹여요.',type:'pick',
-  req:['va','f500'],ok:['b800'],weigh:['va','0.56'],main:'f500',anim:'mix',msg:'흔들흔들',tip:'시약을 넣은 뒤 플라스크 목에 묻은 가루는 스퀴즈보틀로 씻어 내려요.'},
- {code:'A-2',title:'후드에서 질산 넣기',loc:['hood'],easy:'질산은 냄새와 증기가 독해서, 공기를 빨아들이는 후드 안에서만 다뤄요.',how:'플라스크를 들고 후드로 가서, 메스실린더로 질산 25 mL를 재어 천천히 넣어요. 이어서 질산 100 mL를 더 넣어요.',type:'pick',
-  req:['hno3','f500'],ok:[],main:'cyl',anim:'pour',msg:'천천히 붓는 중',calc:['이 단계에서 넣은 질산은 모두 몇 mL일까요?',125,'mL'],tip:'산은 천천히 넣기. 후드 밖으로 질산을 들고 나오지 않아요.'},
- {code:'A-3',title:'발색시약 완성',loc:['seat'],easy:'두 재료 용액을 하나로 합쳐 발색시약 A를 만들어요.',how:'실험대의 동작 버튼을 순서대로 눌러 500 mL를 채워요.',type:'order',bench:['b250','f500','squeeze'],main:'f500',
-  acts:[['A-1 몰리브덴 용액을 A-2 부피플라스크에 붓는다','pour:b250'],['빈 비커를 증류수로 헹궈 그 물도 플라스크에 넣는다','pour:squeeze'],['증류수로 표선까지 채운다','fill'],['마개를 막고 위아래로 뒤집어 섞는다','flip']],
-  give:'solA',tip:'표선은 눈높이에서, 오목하게 휜 액면(메니스커스)의 가장 아랫부분을 맞춰요.'},
- {code:'B-1',title:'1000 ppm 표준용액 만들기',loc:['bal','seat'],easy:'농도를 정확히 아는 인 용액이에요. 이걸 기준 삼아 미지시료 농도를 알아내요.',how:'1000 mL 부피플라스크에 KH₂PO₄ 1.9369 g을 넣고 증류수로 녹인 뒤, 표선까지 채우고 뒤집어 섞어요.',type:'pick',
-  req:['kh','f1000'],ok:['b800'],weigh:['kh','1.9369'],main:'f1000',anim:'flip',msg:'뒤집어 섞기',give:'s1000',tip:'1.9369 g은 순도 99 %로 계산한 값이에요. 이렇게 넣으면 P₂O₅ 기준 1000 ppm이 돼요.'},
- {code:'C-1',title:'미지시료 녹이기',loc:['bal','hood','seat'],easy:'미지시료는 인산이수소암모늄(NH₄H₂PO₄)이에요. 정확히 달아 녹인 뒤, 인산(P₂O₅)이 얼마나 들었는지 알아낼 거예요.',how:'시험장에서 정해 주는 공시량(0.2~0.3 g)만큼 미지시료를 정확히 달아 1000 mL 부피플라스크에 넣고 증류수로 녹여요. 후드에서 염산 30 mL와 질산 10 mL를 메스실린더로 넣고, 표선까지 채워 섞어요.',type:'pick',
-  req:['unk','f1000','hcl','hno3'],ok:['b800'],weigh:['unk',null],main:'f1000',anim:'flip',msg:'뒤집어 섞기',give:'sC1',tip:'단 질량은 꼭 적어 두세요. 답안지에 자동으로 적어 뒀어요.'},
- {code:'피펫',title:'피펫필러 다루기',loc:['seat'],easy:'고무공 모양 피펫필러에는 A, S, E 세 개의 버튼이 있어요. 이제부터 계속 써요.',how:'용액을 피펫으로 옮기는 동작을 순서대로 눌러 보세요. 직접 액면을 맞춰 보고 싶으면 위쪽 "피펫필러만 따로 연습하기"로 가요.',type:'order',bench:['filler','hp10','b250'],main:'filler',
-  acts:[['A를 누르고 고무구를 쥐어 공기를 뺀다','squeeze'],['피펫 끝을 용액에 담그고 S를 눌러 표선 위까지 빨아올린다','fill:hp10'],['E를 살살 눌러 액면을 표선에 맞춘다','squeeze'],['받을 용기로 옮겨 E를 눌러 용액을 내보낸다','pour:hp10']],
-  tip:'A는 Air(공기 빼기), S는 Suction(빨아올리기), E는 Empty(내보내기)로 외우면 쉬워요.'},
- {code:'C-2',title:'미지용액 묽히기',loc:['seat'],easy:'미지용액이 너무 진해서, 측정 범위에 들어오도록 묽혀요.',how:'5 mL 홀피펫을 미지용액(C-1)으로 공세척한 뒤, 100 mL 부피플라스크에 5 mL를 넣고 증류수 50 mL 정도를 넣어 둬요.',type:'pick',
-  req:['hp5','filler','f100','b250','sC1'],ok:[],main:'hp5',anim:'pour',msg:'공세척 2번, 그다음 5 mL',give:'sC2',calc:['5 mL를 나중에 100 mL로 채우면 몇 배로 묽어질까요?',20,'배'],tip:'공세척: 옮길 용액을 피펫에 10 mL쯤 빨아올려 안쪽을 적시고 폐액비커에 버리기, 2번.'},
- {code:'B-2',title:'100 ppm으로 묽히기',loc:['seat'],easy:'1000 ppm은 너무 진해서 10배로 묽힌 100 ppm을 하나 더 만들어요.',how:'10 mL 홀피펫을 1000 ppm 용액으로 공세척한 뒤, 100 mL 부피플라스크에 10 mL를 넣고 표선까지 채워 섞어요.',type:'pick',
-  req:['hp10','filler','f100','b250','s1000'],ok:[],main:'hp10',anim:'pour',msg:'10 mL 옮기는 중',give:'s100',calc:['1000 ppm 10 mL를 100 mL로 채우면 몇 ppm?',100,'ppm'],tip:'C₁V₁ = C₂V₂. 1000 × 10 = C₂ × 100.'},
- {code:'B-3',title:'blank, 5, 10, 15 ppm 만들기',loc:['seat'],easy:'검량선을 그릴 기준점 4개예요. 0, 5, 10, 15 ppm.',how:'blank는 100 mL 부피플라스크에 증류수만 조금. 나머지는 10 mL 메스피펫으로 100 ppm 용액을 각각 5, 10, 15 mL씩 넣어요.',type:'pick',
-  req:['mp10','filler','f100','s100'],ok:['b250'],main:'mp10',anim:'pour',msg:'5, 10, 15 mL씩',give:'stds',calc:['100 ppm 용액으로 15 ppm 100 mL를 만들려면 몇 mL가 필요할까요?',15,'mL'],tip:'10 mL를 빨아 5 ppm에 5 mL, 남은 5 mL는 15 ppm에 넣으면 빨아올리는 횟수가 줄어요 (15 ppm = 10 mL + 5 mL).'},
- {code:'D-1',title:'발색시약 넣기',loc:['seat'],easy:'모든 플라스크에 발색시약을 넣어 노랗게 만들어요. 인이 많을수록 더 진한 노란색이 돼요.',how:'20 mL 메스피펫을 발색시약으로 공세척한 뒤, 희석한 미지용액과 blank, 5, 10, 15 ppm 플라스크에 20 mL씩 넣어요.',type:'pick',
-  req:['mp20','filler','solA','sC2','stds'],ok:['b250'],main:'mp20',anim:'pour',msg:'5개 모두 20 mL씩',tip:'플라스크 5개 모두 같은 양을 넣어야 색을 공평하게 비교할 수 있어요.'},
- {code:'D-1',title:'채우고 기다리기',loc:['seat'],easy:'색이 충분히 나올 시간이 필요해요.',how:'실험대의 동작 버튼을 순서대로 눌러 보세요.',type:'order',bench:['f100'],main:'f100',
-  acts:[['스퀴즈보틀로 표선까지 증류수를 채운다','fill'],['마개를 막고 위아래로 뒤집어 섞는다','flip'],['15분 기다리는 동안 3번 정도 다시 뒤집어 섞는다','wait']],give:'sD',tip:'기다리는 15분 동안 큐벳 세척을 미리 해 두면 시간이 남아요.'},
- {code:'D-2',title:'큐벳에 담아 측정',loc:['seat','uv'],easy:'큐벳은 측정기(UV-VIS)에 들어가는 작은 네모 용기예요. 빛이 지나가는 면이 더러우면 값이 틀어져요.',how:'실험대의 동작 버튼을 순서대로 눌러 측정까지 가요.',type:'order',bench:['cuv','dropper','kim','b250'],main:'cuv',
-  acts:[['큐벳 5개를 스퀴즈보틀 증류수로 2번 헹군다','pour:squeeze'],['담을 용액으로 2번 공세척하고 폐액비커에 버린다','pour'],['스포이드로 큐벳의 70~80 %까지 채운다','fill:dropper'],['바닥을 살살 쳐서 기포를 빼고, 겉면을 킴테크로 닦는다','squeeze:kim'],['감독관에게 측정 받기: blank → 5 → 10 → 15 ppm → 미지시료','wait']],
-  tip:'투명한 면은 손으로 잡지 않아요. 표준은 최대 2회, 미지시료는 최대 3회까지 측정할 수 있고, 미지시료가 5~15 ppm 사이에 들어와야 해요.'}
-];
-
-const NAV=["저울 쓰기", "몰리브덴 녹이기", "메타바나드 녹이기", "질산 넣기", "발색시약 완성", "1000 ppm 표준", "미지시료 녹이기", "피펫필러", "미지용액 묽히기", "100 ppm 표준", "검량선 표준", "발색시약 넣기", "채우고 기다리기", "큐벳 측정"];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const find=id=>TOOLS.find(x=>x[0]===id)||FIXED.find(x=>x[0]===id)||REAG.find(x=>x[0]===id);
-const label=id=>{const t=find(id);if(t)return t[1]+(t[2]?' ('+t[2]+')':'');const s=SOLS[id];return s[0]+' ('+s[1]+')'};
-const icon=id=>{const t=find(id);return t?t[3]:SOLS[id][2]};
-const short=id=>{if(REAG.some(x=>x[0]===id)||FIXED.some(x=>x[0]===id))return find(id)[1];if(id==='b250')return '250 mL 비커 (폐액)';const t=find(id);if(t)return t[1]+(t[2]&&!t[2].includes('안')&&t[0]!=='balance'?' '+t[2]:'');return SOLS[id][0]};
-let cur=0,miss=0,stepMiss=0,sel=new Set(),seq=[],owned=[],shuffled=[],done=false,measured=false,readout='';
-const STD=[0,5,10,15];const data={mass:null,abs:[null,null,null,null,null]};
-
-/* tray */
-const card=(id,l,s,ic,n,cls)=>`<button class="card ${cls||''}" data-id="${id}" aria-pressed="false"><span class="n">${n||''}</span><svg><use href="#i-${ic}"/></svg><span class="l">${esc(l)}</span><span class="s">${esc(s)}</span></button>`;
-function drawTray(fresh){
-  $('gTools').innerHTML=TOOLS.map((t,i)=>card(t[0],t[1],t[2],t[3],i+1)).join('');
-  $('gReag').innerHTML=REAG.map((t,i)=>card(t[0],t[1],t[2],t[3],'R'+(i+1))).join('');
-  $('gFix').innerHTML=FIXED.map(t=>card(t[0],t[1],t[2],t[3],'','fixed')).join('');
-  $('gSol').innerHTML=owned.map(k=>card(k,SOLS[k][0],SOLS[k][1],SOLS[k][2],'','sol '+(k===fresh?'new':''))).join('');
-  $('solEmpty').style.display=owned.length?'none':'block';
-  document.querySelectorAll('.card:not(.fixed)').forEach(c=>c.onclick=()=>toggle(c.dataset.id));
-  sync();
-}
-function sync(){
-  document.querySelectorAll('.card').forEach(c=>{const on=sel.has(c.dataset.id);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});
-  const s=STEPS[cur];const pick=!done&&s&&s.type==='pick'&&!s.passed&&!s.weighing;$('dock').classList.toggle('on',pick);$('dockTxt').textContent='실험대에 '+sel.size+'개';
-  drawStage();
-}
-function toggle(id){const s=STEPS[cur];if(done)return;
-  if(s.passed){fb(true,'이 단계는 끝났어요','<div>[다음 단계] 버튼을 눌러 주세요.</div>');return}
-  if(s.weighing){fb(false,'지금은 저울 시간이에요','<div>실험대 탭의 저울 버튼으로 무게를 맞춰 주세요.</div>');return}
-  if(s.type!=='pick'){fb(false,'이번 단계는 카드를 고르지 않아요','<div>실험대 아래 동작 버튼을 순서대로 눌러 주세요.</div>');showTab('bench');return}
-  sel.has(id)?sel.delete(id):sel.add(id);hideFb();showTab('bench');sync()}
-
-/* map */
-let walkT=0;
-function walk(locs){const me=$('me');let i=0;clearTimeout(walkT);
-  const go=()=>{const L=LOC[locs[i]];me.classList.add('walk');me.style.transform=`translate(${L[0]}px,${L[1]}px)`;
-    document.querySelectorAll('.map .z').forEach(z=>z.classList.toggle('hot',z.dataset.z===locs[i]));
-    $('whereTxt').textContent='지금 위치: '+L[2]+(locs.length>1?'  ·  동선: '+locs.map(k=>LOC[k][2]).join(' → '):'');
-    i++;walkT=setTimeout(()=>{if(i<locs.length)go();else me.classList.remove('walk')},950)};go();}
-
-/* bench */
-let station='seat';const FIXAT={bal:['balance','paper','spoon','wasteR'],hood:['cyl'],seat:['squeeze','kim']};
-function benchItems(){const s=STEPS[cur];if(done)return [];const f=FIXAT[station]||[];const b=s.type==='order'?s.bench:[...sel];return [...f,...b.filter(x=>!f.includes(x))]}
-function drawStage(){
-  const s=STEPS[cur];const items=benchItems();const main=s&&s.main;
-  $('stage').innerHTML=`<div class="stageMsg" id="stageMsg"></div>`+(items.length?items.map(id=>`<div class="it ${id===main?'main':''}" data-id="${id}">${id==='balance'?`<div class="readout" id="readout">${readout||'0.0000 g'}</div>`:''}<svg><use href="#i-${icon(id)}"/></svg><span>${esc(short(id))}</span></div>`).join(''):`<div class="empty">${done?'실험 끝! 답안지 탭에서 계산해 보세요.':'고른 기구와 시약이 여기에 올라와요'}</div>`);
-}
-function play(kind,msg){const [a,t]=kind.split(':');const s=STEPS[cur];
-  let el=document.querySelector(`.it[data-id="${t||s.main}"]`)||document.querySelector('.it.main');
-  if(a==='tare'){readout='0.0000 g';const r=$('readout');if(r)r.textContent=readout;a2(el,'squeeze')}
-  else if(a==='weigh'){readout=(13.5+Math.random()*.0008-.0004).toFixed(4)+' g';const r=$('readout');if(r)r.textContent=readout;a2(el,'fill')}
-  else if(a==='paper'){readout='0.2731 g';const r=$('readout');if(r)r.textContent=readout;a2(document.querySelector('.it[data-id="paper"]')||el,'fill')}
-  else if(a==='ok'){a2(el,'wait')}
-  else a2(el,a);
-  const m=$('stageMsg');if(m&&msg){m.textContent=msg;setTimeout(()=>{if(m.textContent===msg)m.textContent=''},1600)}
-}
-function a2(el,a){if(!el)return;el.classList.remove('a-pour','a-mix','a-flip','a-fill','a-wait','a-squeeze');void el.offsetWidth;el.classList.add('a-'+a)}
-function showTab(t){const b=t==='bench';$('tBench').setAttribute('aria-selected',b);$('tSheet').setAttribute('aria-selected',!b);$('pBench').hidden=!b;$('pSheet').hidden=b;if(!b)draw()}
-$('tBench').onclick=()=>showTab('bench');$('tSheet').onclick=()=>showTab('sheet');
-
-/* steps */
-function shuffle(o){const a=o.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.length>1&&a.every((x,i)=>x===o[i]))[a[0],a[1]]=[a[1],a[0]];return a}
-function drawNav(){const n=$('stepNav');const items=STEPS.map((s,i)=>[s.code,NAV[i]]).concat([['마무리','답안지']]);const at=done?STEPS.length:cur;
-  n.innerHTML=items.map((it,i)=>`<li class="${i<at?'done':''}" ${i===at?'aria-current="step"':''}><b>${i<at?'✓ ':''}${esc(it[0])}</b>${esc(it[1])}</li>`).join('')}
-function render(){
-  const s=STEPS[cur];sel=new Set();seq=[];stepMiss=0;s.passed=false;s.weighed=false;s.weighing=false;readout='';
-  $('barFill').style.width=(cur/STEPS.length*100)+'%';$('progTxt').textContent=cur+' / '+STEPS.length+' 단계';drawNav();
-  const todo=s.type==='order'?'실험대 아래 동작 버튼을 순서대로 누르고 [확인]':s.weigh?'카드를 골라 [확인] → 저울대에서 무게 달기':'오른쪽(아래) 카드를 골라 실험대에 올리고 [확인]';
-  let h=`<span class="code hand">${esc(s.code)}</span><h2 class="hand">${esc(s.title)}</h2><p class="easy">${esc(s.easy)}</p><p class="how">${esc(s.how)}</p>${s.weigh&&s.weigh[1]==null?`<p class="how"><b>오늘 받은 공시량: ${unkTarget} g</b></p>`:''}<p class="todo"><span>할 일</span> ${esc(innerWidth<=860?todo.replace('오른쪽(아래)','맨 아래'):todo.replace('오른쪽(아래)','왼쪽'))}</p>`;
-  if(s.calc)h+=`<div class="calc"><b>가볍게 계산</b> ${esc(s.calc[0])}<div class="row"><input class="f" id="cIn" inputmode="decimal" aria-label="계산 답"> ${esc(s.calc[2])} <button class="btn ghost sm" id="cBtn">확인</button><span id="cMk" class="mk"></span></div></div>`;
-  h+=`<div class="acts" id="acts"><button class="btn" id="check">확인</button><button class="btn ghost" id="hint">힌트</button></div><div class="fb" id="fb"></div>`;
-  $('stepQ').innerHTML=h;$('check').onclick=check;$('hint').onclick=hint;
-  if(s.calc){const c=()=>{const v=evalF($('cIn').value);const ok=v!=null&&Math.abs(v-s.calc[1])<=Math.abs(s.calc[1])*0.005;$('cMk').className='mk '+(ok?'o':'x');$('cMk').textContent=ok?'정답':'다시';};$('cBtn').onclick=c;$('cIn').onkeydown=e=>{if(e.key==='Enter')c()}}
-  if(s.type==='order'){shuffled=shuffle(s.acts);$('benchCtl').innerHTML=`<ol class="seq" id="seq"></ol><div class="opts">${shuffled.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o[0])}</button>`).join('')}</div><div class="acts"><button class="btn ghost sm" id="undo">하나 지우기</button></div>`;
-    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=shuffled[+b.dataset.i];if(seq.includes(o[0])||s.passed)return;seq.push(o[0]);hideFb();play(o[1]);drawSeq()});
-    $('undo').onclick=()=>{if(!s.passed){seq.pop();drawSeq()}};}
-  else $('benchCtl').innerHTML='';
-  station=s.loc[0];walk([s.loc[0]]);showTab('bench');sync();if(s.type==='order')drawSeq();
-}
-function drawSeq(){$('seq').innerHTML=seq.map(t=>`<li>${esc(t)}</li>`).join('');document.querySelectorAll('.opt').forEach(b=>b.classList.toggle('used',seq.includes(shuffled[+b.dataset.i][0])))}
-function hideFb(){const f=$('fb');if(f)f.className='fb'}
-function fb(ok,title,html){const f=$('fb');f.className='fb show '+(ok?'ok':'no');f.innerHTML=`<b>${esc(title)}</b>${html}`;if(!ok){const q=$('stepQ');q.classList.remove('shake');void q.offsetWidth;q.classList.add('shake')}}
-function addMiss(){miss++;stepMiss++;$('missTxt').textContent='실수 '+miss+'번'}
-function check(){
-  const s=STEPS[cur];if(s.passed||s.weighing)return;
-  if(s.type==='pick'){const missing=s.req.filter(x=>!sel.has(x));const extra=[...sel].filter(x=>!s.req.includes(x)&&!s.ok.includes(x));
-    if(!missing.length&&!extra.length)return s.weigh&&!s.weighed?startWeigh(s):pass(s);
-    addMiss();let h='';if(missing.length)h+=`<div>빠진 게 ${missing.length}개 있어요.</div>`;if(extra.length)h+=`<div>이번 단계에 안 쓰는 것: ${extra.map(x=>esc(label(x))).join(', ')}</div>`;
-    if(stepMiss>=2&&missing.length)h+=`<div class="tip">빠진 것 하나 알려줄게요: <strong>${esc(label(missing[0]))}</strong></div>`;fb(false,'앗, 다시 한 번!',h);}
-  else{if(seq.length<s.acts.length){fb(false,'아직 덜 했어요','실험대 아래 동작 버튼을 남김없이 순서대로 눌러 주세요.');showTab('bench');return}
-    const w=seq.findIndex((t,i)=>t!==s.acts[i][0]);if(w<0)return pass(s);addMiss();fb(false,'순서가 달라요',`<div>${w+1}번째부터 틀렸어요. "하나 지우기"로 고쳐 보세요.</div>`);}
-}
-function hint(){const s=STEPS[cur];if(s.type==='pick')fb(true,'힌트',`<div>필요한 것: ${s.req.map(x=>esc(label(x))).join(', ')}</div>${s.ok.length?`<div class="tip">있어도 괜찮은 것: ${s.ok.map(x=>esc(label(x))).join(', ')}</div>`:''}`);else fb(true,'힌트',`<div>첫 동작은 "${esc(s.acts[0][0])}"</div>`)}
-function pass(s){
-  s.passed=true;$('dock').classList.remove('on');if(s.loc.length>1){station=s.loc[s.loc.length-1];walk(s.loc.slice(1));if(s.type==='pick')sync()}if(s.type==='pick')setTimeout(()=>play(s.anim,s.msg),s.loc.length>1?300:0);
-  if(s.code==='C-1'&&data.mass==null){data.mass=Math.round((0.2+Math.random()*0.1)*10000)/10000;$('massIn').value=data.mass.toFixed(4)}
-  let h=`<div class="tip"><strong>주의</strong> ${esc(s.tip)}</div>`;
-  if(s.code==='C-1')h=`<div>단 미지시료: <strong>${data.mass.toFixed(4)} g</strong></div>`+h;
-  if(s.give)h=`<div>새 용액 카드가 생겼어요: ${esc(label(s.give))}</div>`+h;
-  if(cur===STEPS.length-1){measure();h=`<div>측정 끝! 흡광도가 답안지에 적혔어요.</div>`+h}
-  fb(true,stepMiss?'통과!':'완벽해요!',h);
-  $('acts').innerHTML=`<button class="btn" id="next">${cur===STEPS.length-1?'답안지 쓰러 가기':'다음 단계'}</button>`;
-  $('next').onclick=()=>{if(s.give&&!owned.includes(s.give))owned.push(s.give);cur++;
-    if(cur>=STEPS.length){finish();return}drawTray(s.give);render();if(innerWidth<=860)$('mapQ').scrollIntoView({behavior:'smooth'})};
-}
-
-
-/* weighing at the balance */
-let w={};let unkTarget=(0.2+Math.random()*0.1).toFixed(4);
-function startWeigh(s){const rid=s.weigh[0],t=s.weigh[1]??unkTarget,isU=s.weigh[1]==null;s.weighing=true;station='bal';walk(['bal']);w={tared:false,val:0.2731,typed:false,t,tries:0};readout='0.2731 g';
-  $('dock').classList.remove('on');showTab('bench');sync();
-  fb(true,'저울대로 왔어요',`<div>실험대 탭에서 ${esc(find(rid)[1])}을(를) 달아 보세요.</div>`);$('acts').innerHTML='';
-  const B=(a,l)=>`<button class="btn ghost sm wb" data-a="${a}">${l}</button>`;
-  $('benchCtl').innerHTML=`<div class="weigh">${isU?`<p class="wnote">오늘 받은 공시량은 <b>${t} g</b>이에요.</p>`:''}<div class="row">넣을 양 <input class="f" id="wT" inputmode="decimal" placeholder="몇 g?" style="width:110px" aria-label="넣을 양"> g <button class="btn ghost sm" id="wTB">확인</button><span class="mk" id="wTk"></span></div>
-   <div class="wbtns">${B('tare','TARE')}${B('4.5','푹 (+약 4.5 g)')}${B('1','듬뿍 (+약 1 g)')}${B('0.1','한 스푼 (+약 0.1 g)')}${B('0.01','톡 (+약 0.01 g)')}${B('-0.01','덜기 (−약 0.01 g)')}${B('-0.001','조금 덜기 (−약 0.001 g)')}</div>
-   <p class="wnote">덜어낸 시약은 폐시약비커로 가요.</p>
-   <div class="acts"><button class="btn" id="wDone">다 달았어요</button></div></div>`;
-  const ck=()=>{const v=parseFloat($('wT').value);const ok=!isNaN(v)&&Math.abs(v-parseFloat(t))<1e-9;$('wTk').className='mk '+(ok?'o':'x');
-    if(ok){w.typed=true;$('wTk').textContent='맞아요'}else{w.tries++;addMiss();$('wTk').textContent=w.tries>=2?'정답은 '+t+' g':'다시'}};
-  $('wTB').onclick=ck;$('wT').onkeydown=e=>{if(e.key==='Enter')ck()};
-  document.querySelectorAll('.wb').forEach(b=>b.onclick=()=>{const a=b.dataset.a;const m=$('stageMsg');let tgt=rid;
-    if(a==='tare'){w.tared=true;w.val=0;tgt='balance'}else{if(!w.tared){if(m)m.textContent='유산지째로 TARE부터 눌러요';return}
-      const d=parseFloat(a);if(d<0&&w.val<=0){if(m)m.textContent='덜어낼 시약이 없어요';return}
-      w.val=Math.max(0,w.val+d*(0.7+0.6*Math.random()));if(d<0)tgt='wasteR'}
-    readout=w.val.toFixed(4)+' g';const r=$('readout');if(r)r.textContent=readout;a2(document.querySelector(`.it[data-id="${tgt}"]`),tgt==='wasteR'?'fill':'squeeze')});
-  $('wDone').onclick=()=>{const m=$('stageMsg');if(!w.typed){if(m)m.textContent='넣을 양부터 적어 주세요';return}
-    const dec=(t.split('.')[1]||'').length,tol=dec>=4?0.0005:0.005,d=w.val-parseFloat(t);let ok=w.tared&&Math.abs(d)<=tol;
-    let why='목표보다 '+Math.abs(d).toFixed(4)+' g '+(d>0?'많아요':'적어요')+' (허용 ±'+tol+' g)';
-    if(!w.tared){ok=false;why='TARE를 안 눌렀어요'}
-    if(!ok){addMiss();fb(false,'아직이에요',`<div>${esc(why)}</div>`);return}
-    if(isU){data.mass=Math.round(w.val*10000)/10000;$('massIn').value=data.mass.toFixed(4)}
-    s.weighed=true;s.weighing=false;$('benchCtl').innerHTML='';$('acts').innerHTML='';pass(s)};
-}
-
-/* measurement + sheet */
-function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-function measure(){const sd=0.0015+0.0025*Math.min(miss,8),m=0.0285,b=0.004,tc=data.mass*1000*0.6170*5/100;const A=c=>Math.max(0,m*c+b+gauss()*sd);
-  data.abs=[...STD.map(A),A(tc)].map(v=>Math.round(v*1000)/1000);measured=true;drawAbs()}
-function finish(){done=true;cur=STEPS.length-1;drawNav();$('barFill').style.width='100%';$('progTxt').textContent=STEPS.length+' / '+STEPS.length+' 단계';walk(['seat']);
-  $('stepQ').innerHTML=`<span class="code hand">마무리</span><h2 class="hand">답안지 작성</h2><p class="easy">실험은 끝났어요. 이제 계산만 남았어요.</p><p class="how">답안지 탭에서 기울기, 절편, 상관계수, 미지시료 농도, 인산 함량, 오차율을 채우고 채점해 보세요. 칸에는 숫자나 식을 쓸 수 있고, "공식 보기"를 펼치면 식이 나와요.</p><div class="acts"><button class="btn" id="goSheet">답안지 열기</button><button class="btn ghost" id="again">처음부터 다시</button></div>`;
-  $('goSheet').onclick=()=>{showTab('sheet');$('benchQ').scrollIntoView({behavior:'smooth'})};$('again').onclick=restart;
-  $('benchCtl').innerHTML='';sync();showTab('sheet');}
-function drawAbs(){$('absBody').innerHTML=['blank','5 ppm','10 ppm','15 ppm','미지시료'].map((n,i)=>`<tr><td>${n}</td><td class="num">${i<4?STD[i]:'?'}</td><td class="num"><input class="f abs" type="number" step="0.001" min="0" inputmode="decimal" data-i="${i}" value="${data.abs[i]==null?'':data.abs[i]}" aria-label="${n} 흡광도"></td></tr>`).join('');
-  document.querySelectorAll('#absBody input').forEach(inp=>inp.oninput=()=>{const v=parseFloat(inp.value);data.abs[+inp.dataset.i]=isNaN(v)?null:v;clearMarks();draw()});
-  $('sheetWait').style.display=measured?'none':'block';draw()}
-$('massIn').oninput=e=>{const v=parseFloat(e.target.value);data.mass=v>0?v:null;clearMarks()};
-const FIELDS=[['m','기울기 m',''],['b','절편 b',''],['r','상관계수 r',''],['c','측정한 미지시료 농도 C','ppm'],['pct','인산 함량','%'],['err','오차율','%']];
-$('ans').innerHTML=FIELDS.map(f=>`<label for="a_${f[0]}">${f[1]}${f[2]?' ('+f[2]+')':''}</label><input class="f" id="a_${f[0]}" autocomplete="off" spellcheck="false" placeholder="숫자나 식"><span class="mk" id="k_${f[0]}"></span><span class="v" id="v_${f[0]}"></span>`+(f[0]==='r'?'<div class="figSlot" id="figSlot"></div>':'')).join('');
-$('figSlot').appendChild($('fig'));
-FIELDS.forEach(f=>$('a_'+f[0]).oninput=e=>{const v=evalF(e.target.value);$('v_'+f[0]).textContent=e.target.value.trim()?(v==null?'식을 읽을 수 없어요':'= '+fmt(v)):'';$('k_'+f[0]).textContent='';e.target.classList.remove('good','bad');draw()});
-function evalF(str){let s=String(str).trim().replace(/×/g,'*').replace(/÷/g,'/').replace(/,/g,'').replace(/−/g,'-');if(!s)return null;
-  const chk=s.replace(/sqrt|abs/g,'');if(!/^[0-9+\-*/().\s^eE]*$/.test(chk))return null;
-  s=s.replace(/\^/g,'**').replace(/sqrt/g,'Math.sqrt').replace(/abs/g,'Math.abs');
-  try{const v=Function('"use strict";return ('+s+')')();return typeof v==='number'&&isFinite(v)?v:null}catch(e){return null}}
-const fmt=v=>Math.abs(v)>=100?v.toFixed(2):Math.abs(v)>=1?v.toFixed(4):v.toPrecision(4);
-function calc(){const y=data.abs.slice(0,4);if(y.some(v=>v==null))return null;const x=STD,n=4;
-  const sx=x.reduce((a,v)=>a+v,0),sy=y.reduce((a,v)=>a+v,0),sxy=x.reduce((a,v,i)=>a+v*y[i],0),sxx=x.reduce((a,v)=>a+v*v,0),syy=y.reduce((a,v)=>a+v*v,0);
-  const d=n*sxx-sx*sx,m=(n*sxy-sx*sy)/d,b=(sxx*sy-sx*sxy)/d,r=(n*sxy-sx*sy)/Math.sqrt(d*(n*syy-sy*sy));
-  const o={m,b,r};if(data.abs[4]!=null){o.c=(data.abs[4]-b)/m;if(data.mass){o.pct=o.c*20/1000/data.mass*100;o.err=Math.abs(o.pct-61.70)/61.70*100}}return o}
-const TOL={m:v=>Math.abs(v)*0.005,b:v=>Math.max(0.0005,Math.abs(v)*0.02),r:()=>0.0003,c:v=>Math.abs(v)*0.01,pct:()=>0.2,err:()=>0.2};
-function clearMarks(){FIELDS.forEach(f=>{$('k_'+f[0]).textContent='';$('a_'+f[0]).classList.remove('good','bad')});$('score').className='score'}
-$('grade').onclick=()=>{const k=calc();if(!k||k.pct==null){$('score').className='score show';$('score').innerHTML='흡광도 다섯 칸과 미지시료 질량이 있어야 채점할 수 있어요.';return}
-  let right=0;FIELDS.forEach(f=>{const raw=$('a_'+f[0]).value.trim(),v=evalF(raw),ans=k[f[0]];const ok=v!=null&&Math.abs(v-ans)<=TOL[f[0]](ans);if(ok)right++;
-    const mk=$('k_'+f[0]);mk.className='mk '+(ok?'o':'x');mk.textContent=ok?'O':'X';$('a_'+f[0]).classList.toggle('good',ok);$('a_'+f[0]).classList.toggle('bad',!ok);
-    const ansT=f[0]==='r'?ans.toFixed(5):fmt(ans);$('v_'+f[0]).innerHTML=(raw?(v==null?'식을 읽을 수 없어요':'내 답 '+esc(fmt(v))):'비어 있어요')+(ok?'':` · <b class="ansT">정답 ${esc(ansT)}</b>`)});
-  const ue=evalF($('a_err').value);
-  $('score').className='score show';$('score').innerHTML=`<div class="big">${right} / ${FIELDS.length} 칸 정답</div><div>${right===FIELDS.length?'모두 맞았어요! 계산까지 완벽해요.':'X 표시된 칸 아래에 정답이 적혀 있어요. 다시 계산해서 고쳐 보세요.'}</div><div style="margin-top:6px">이번 실험의 실제 오차율은 <b>${k.err.toFixed(2)} %</b>예요${ue!=null?` (내가 쓴 값 ${esc(fmt(ue))} %)`:''}. ${k.err<1?'측정이 아주 정확했어요.':k.err<3?'꽤 정확한 측정이에요.':'측정이 조금 흔들렸어요.'} (실험 중 실수 ${miss}번)</div>`;draw()};
-$('reveal').onclick=()=>{const k=calc();if(!k||k.pct==null){$('grade').click();return}FIELDS.forEach(f=>{$('a_'+f[0]).value=f[0]==='r'?k.r.toFixed(5):fmt(k[f[0]]);$('v_'+f[0]).textContent='정답을 채웠어요';$('k_'+f[0]).textContent='';$('a_'+f[0]).classList.remove('good','bad')});$('score').className='score';draw()};
-
-/* chart */
-const svg=$('chart');
-function userVal(id){const raw=$('a_'+id).value.trim();const v=evalF(raw);if(v==null)return null;return{v,t:/^-?\d*\.?\d+$/.test(raw)?raw:String(+v.toPrecision(6))}}
-function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
-  if(data.abs.slice(0,4).some(v=>v==null)){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--soft)">흡광도를 넣으면 점이 찍혀요</text>`;return}
-  const um=userVal('m'),ub=userVal('b'),ur=userVal('r'),uc=userVal('c');
-  const sm=W<420,fs=sm?10:11.5,L=44,R=12,T=56,B=36,xm=17,ym=Math.max(0.5,...data.abs.filter(v=>v!=null))*1.08,X=v=>L+v/xm*(W-L-R),Y=v=>H-B-v/ym*(H-T-B),cx0=(L+W-R)/2,f2=sm?13:15;
-  let g='';for(let t=0;t<=ym+1e-9;t+=0.1){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end" font-size="11" fill="var(--soft)">${t.toFixed(1)}</text>`}
-  STD.forEach(t=>g+=`<text x="${X(t)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="var(--soft)">${t}</text>`);
-  g+=`<text x="${cx0}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--soft)">농도 (ppm, P₂O₅)</text>`;
-  if(um&&ub){const y0=ub.v,y1=um.v*xm+ub.v;g+=`<line x1="${X(0)}" y1="${Y(y0)}" x2="${X(xm)}" y2="${Y(y1)}" stroke="var(--pen)" stroke-width="2"/>`;
-    g+=`<text x="${cx0}" y="20" text-anchor="middle" font-size="${f2}" font-weight="700" fill="var(--ink)">${esc(`y = ${um.t}x ${ub.v<0?'−':'+'} ${ub.t.replace(/^-/,'')}`)}</text>`}
-  else g+=`<text x="${cx0}" y="20" text-anchor="middle" font-size="${sm?12:13.5}" fill="var(--soft)">기울기 m과 절편 b를 채우면 회귀방정식이 그려져요</text>`;
-  g+=ur?`<text x="${cx0}" y="40" text-anchor="middle" font-size="${f2}" font-weight="700" fill="var(--pink)">${esc('r = '+ur.t)}</text>`:`<text x="${cx0}" y="40" text-anchor="middle" font-size="${sm?12:13.5}" fill="var(--soft)">상관계수 r을 채우면 여기에 적혀요</text>`;
-  STD.forEach((c,i)=>{const px=X(c),py=Y(data.abs[i]);g+=`<circle cx="${px}" cy="${py}" r="5" fill="var(--paper)" stroke="var(--pen)" stroke-width="2.5"/>`;
-    if(i===0){g+=`<text x="${px+9}" y="${py-8}" font-size="${fs}" fill="var(--soft)">blank</text>`;return}
-    const lab=`STD${i} (${c}, ${(+data.abs[i]).toFixed(3)})`,left=i===3;
-    g+=`<text x="${left?px-9:px+9}" y="${left?py-10:py+17}" text-anchor="${left?'end':'start'}" font-size="${fs}" font-weight="700" fill="var(--pen)">${lab}</text>`});
-  if(uc&&data.abs[4]!=null&&uc.v>=0&&uc.v<=xm){const px=X(uc.v),py=Y(data.abs[4]);g+=`<line x1="${px}" x2="${px}" y1="${py}" y2="${H-B}" stroke="var(--pink)" stroke-dasharray="4 4"/><circle cx="${px}" cy="${py}" r="7" fill="var(--pink)"/><text x="${px-10}" y="${py-10}" text-anchor="end" font-size="${fs}" font-weight="700" fill="var(--pink)">${esc(`미지시료 (${uc.t}, ${(+data.abs[4]).toFixed(3)})`)}</text>`}
-  svg.innerHTML=g}
-const ro=new ResizeObserver(draw);ro.observe($('fig'));
-
-function restart(){unkTarget=(0.2+Math.random()*0.1).toFixed(4);cur=0;miss=0;owned=[];done=false;measured=false;data.mass=null;data.abs=[null,null,null,null,null];STEPS.forEach(s=>{s.passed=false;s.weighed=false});
-  $('missTxt').textContent='실수 0번';$('massIn').value='';FIELDS.forEach(f=>{$('a_'+f[0]).value='';$('v_'+f[0]).textContent=''});clearMarks();drawAbs();drawTray();render();scrollTo({top:0,behavior:'smooth'})}
-$('dCheck').onclick=()=>check();$('dHint').onclick=()=>hint();
-drawAbs();drawTray();render();
-}
-</script>
+<script type="module" src="/src/sim/main.js"></script>
 </body>
 </html>
