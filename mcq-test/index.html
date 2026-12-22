@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화분기 필기 문제집</title>
+<meta name="description" content="화학분석기사 필기 4과목 객관식 문제, 과목별 풀이, 80문항 모의고사, 오답노트.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="화분기 필기 문제집">
+<meta property="og:description" content="화학분석기사 필기 4과목 객관식 문제, 과목별 풀이, 80문항 모의고사, 오답노트.">
+<meta property="og:url" content="https://hwabungi-mcq-test.vercel.app/">
+<meta property="og:image" content="https://hwabungi-mcq-test.vercel.app/mcq-thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+<header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6">
+    <div class="flex items-center justify-between gap-2.5 py-3">
+      <a href="#/" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-sm shadow-violet-600/30 shrink-0 group-hover:scale-105 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">화분기 필기 문제집</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">4과목 객관식 · 모의고사 · 오답노트</p>
+        </div>
+      </a>
+      <div class="flex items-center gap-2">
+        <a id="theoryLink" href="https://hwabungi-pt-theory.vercel.app/" class="hidden sm:inline-block px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white whitespace-nowrap">이론 ↗</a>
+        <a id="practicalLink" href="https://hwabungi-pt-test.vercel.app/" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap">실기 ↗</a>
+        <button id="themeToggleBtn" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="다크 모드 전환" title="다크 모드 전환">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav id="mainNav" class="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px" aria-label="필기 메뉴"></nav>
+  </div>
+</header>
+
+<main id="appRoot" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7"></main>
+
+<footer class="max-w-6xl w-full mx-auto px-3 sm:px-6 pb-8 pt-2 text-xs text-slate-400">
+  ※ 출제 범위에 맞춰 새로 쓴 연습 문제예요(실제 기출 문항이 아니에요). 교재·기출과 함께 참고용으로 써 주세요. 풀이 기록은 이 브라우저에만 저장돼요.
+</footer>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
