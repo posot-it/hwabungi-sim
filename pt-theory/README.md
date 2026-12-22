@@ -39,4 +39,4 @@ public/                 OG 썸네일
 ## 배포
 
 Vercel에서 새 프로젝트를 만들고 Root Directory를 `pt-theory`로 지정해요.
-프로젝트 이름을 `hwabungi-theory`로 하면 주소가 https://hwabungi-theory.vercel.app 이 되고, `index.html`의 OG 주소와 맞아요.
+프로젝트 이름을 `hwabungi-pt-theory`로 하면 주소가 https://hwabungi-pt-theory.vercel.app 이 되고, `index.html`의 OG 주소와 맞아요.
