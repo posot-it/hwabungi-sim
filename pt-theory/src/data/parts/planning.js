@@ -47,6 +47,15 @@ export default {
 • 원소 분석 결과(%)를 원자량으로 나눠 몰 비를 구해요.
 • **유효숫자**: 곱셈·나눗셈은 유효숫자 개수가 가장 적은 값에 맞추고, 덧셈·뺄셈은 소수 자리가 가장 적은 값에 맞춰요.
 • 로그값은 소수 자리 수 = 원래 값의 유효숫자 수 (예: [H⁺] = 2.0 × 10⁻³ → pH 2.70)`
+    },
+    {
+      title: '연소 분석과 단위 환산 예',
+      body: String.raw`• **연소 분석**: 생긴 CO₂와 H₂O에서 C, H 질량을 구하고, O는 전체에서 빼요.
+$$m_C = m_{CO_2} \times \frac{12.011}{44.009}, \qquad m_H = m_{H_2O} \times \frac{2 \times 1.008}{18.015}$$
+• 각 질량을 원자량으로 나눠 몰 비 → 가장 작은 값으로 나눠 정수비 → 실험식
+• **ppb → nM**: 41.4 ppb = 41.4 μg/L, ÷ 207.2 g/mol = 0.200 μmol/L = 200 nM
+• **Class A vs B**: A급의 허용 오차가 B급의 약 절반이에요.
+• 용액 만들기: 필요한 질량 = M × V(L) × 몰질량, 부피 플라스크에 녹여 표선까지 채워요.`
     }
   ],
   cards: [
@@ -63,6 +72,11 @@ H₂SO₄ 1 M = 2 N, KMnO₄(산성) 1 M = 5 N` },
     { id: 'P06', term: 'ppm과 ppb', desc: String.raw`묽은 수용액에서
 • 1 ppm = 1 mg/L = 1 μg/mL
 • 1 ppb = 1 μg/L` },
-    { id: 'P07', term: '정량 분석 단계', desc: String.raw`방법 선택 → 시료 채취 → 시료 처리(용해) → 방해 제거 → 측정·검량 → 결과 계산과 신뢰도 평가` }
+    { id: 'P07', term: '정량 분석 단계', desc: String.raw`방법 선택 → 시료 채취 → 시료 처리(용해) → 방해 제거 → 측정·검량 → 결과 계산과 신뢰도 평가` },
+    { id: 'P08', term: '연소 분석으로 C, H 구하기', desc: String.raw`C = CO₂ × 12.011/44.009
+H = H₂O × 2.016/18.015
+O = 전체 − C − H` },
+    { id: 'P09', term: 'Class A vs Class B', desc: String.raw`Class A의 허용 오차가 **더 작아요** (B의 약 절반).` },
+    { id: 'P10', term: 'ppb를 nM로', desc: String.raw`ppb(μg/L) ÷ 몰질량(g/mol) = μmol/L → × 1000 = nM` }
   ]
 };
