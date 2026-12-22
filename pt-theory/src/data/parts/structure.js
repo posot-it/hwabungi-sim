@@ -59,6 +59,45 @@ $$\tilde{\nu} = \frac{1}{2\pi c}\sqrt{\frac{k}{\mu}}, \qquad \mu = \frac{m_1 m_2
 • **동위원소 패턴**: Cl은 M : M+2 ≈ 3 : 1, Br은 M : M+2 ≈ 1 : 1
 • 자주 보는 조각: m/z 15 (CH₃⁺), 29 (C₂H₅⁺/CHO⁺), 43 (C₃H₇⁺/CH₃CO⁺), 77 (C₆H₅⁺), 91 (C₇H₇⁺ 트로필륨)
 • **분해능** $R = \dfrac{m}{\Delta m}$`
+    },
+    {
+      title: '¹³C NMR과 DEPT',
+      body: String.raw`| 탄소 종류 | δ (ppm) |
+| --- | --- |
+| 알킬 탄소(sp³) | 10~50 |
+| O·N에 붙은 탄소(C–O, C–N) | 50~90 |
+| 알카인 탄소 | 65~90 |
+| 알켄·방향족 탄소 | 100~150 |
+| 카복실산·에스터·아마이드 C=O | 160~185 |
+| 알데하이드·케톤 C=O | 190~220 |
+• **DEPT-90**: CH만 나타나요.
+• **DEPT-135**: CH와 CH₃는 위(+), CH₂는 아래(−)로 나타나요.
+• **사차 탄소**(수소 없는 탄소)는 두 DEPT 모두에서 사라지고 일반 ¹³C 스펙트럼에만 보여요.`
+    },
+    {
+      title: '¹H NMR 계산과 등가성',
+      body: String.raw`• 주파수 차와 화학적 이동 차: $\Delta\nu(\text{Hz}) = \Delta\delta(\text{ppm}) \times \nu_0(\text{MHz})$
+• 결합 상수 $J$(Hz)는 **기기 자기장과 무관**해요. 반면 Hz로 잰 화학적 이동 차는 자기장에 비례해요.
+• **화학적으로 등가**인 수소는 대칭으로 서로 바꿔도 같은 환경이에요. 등가 수소끼리는 서로 갈라지게 하지 않아요.
+• 자주 나오는 패턴
+| 조각 | 신호 |
+| --- | --- |
+| 에틸기 –CH₂CH₃ | 사중선 2H + 삼중선 3H |
+| 아이소프로필기 –CH(CH₃)₂ | 칠중선 1H + 이중선 6H |
+| tert-뷰틸기 –C(CH₃)₃ | 단일선 9H |
+| 일치환 벤젠 | 약 7.2 ppm 다중선 5H |
+| para-이치환 벤젠 | 이중선 2H 두 개 |
+| 메톡시기 –OCH₃ | 약 3.8 ppm 단일선 3H |`
+    },
+    {
+      title: 'IR 보충: 진동 자유도와 특징 피크',
+      body: String.raw`• **기준 진동 수**: 비선형 분자 $3N - 6$, 선형 분자 $3N - 5$ (예: H₂O 3개, CO₂ 4개)
+• **IR 활성 조건**: 진동할 때 **쌍극자 모멘트가 변해야** 해요. CO₂의 대칭 신축은 IR 비활성이에요.
+• **알데하이드 C–H**: 약 2720, 2820 cm⁻¹ 두 개의 약한 띠(페르미 공명)
+• **에스터**: C=O 약 1740 cm⁻¹ + C–O 1000~1300 cm⁻¹ 강한 띠
+• **공액**: C=O가 C=C나 벤젠 고리와 공액하면 파수가 약 1680~1690 cm⁻¹로 낮아져요.
+• **벤젠 치환 패턴**(면외 굽힘): 일치환 약 750과 700, ortho 약 750, para 800~850 cm⁻¹
+• **trans-이치환 알켄**: 약 970 cm⁻¹`
     }
   ],
   cards: [
@@ -79,6 +118,21 @@ $$\delta(\text{ppm}) = \frac{\nu_{\text{sample}} - \nu_{\text{TMS}}}{\nu_{\text{
     { id: 'S08', term: 'Cl / Br 동위원소 패턴', desc: String.raw`• Cl 1개: M : M+2 ≈ **3 : 1**
 • Br 1개: M : M+2 ≈ **1 : 1**` },
     { id: 'S09', term: 'IR 진동수와 환산 질량', desc: String.raw`$$\tilde{\nu} = \frac{1}{2\pi c}\sqrt{\frac{k}{\mu}}$$
-결합이 강할수록(삼중 > 이중 > 단일), 원자가 가벼울수록 파수가 커요.` }
+결합이 강할수록(삼중 > 이중 > 단일), 원자가 가벼울수록 파수가 커요.` },
+    { id: 'S10', term: 'DEPT-135', desc: String.raw`• CH, CH₃: 위(+)
+• CH₂: 아래(−)
+• 사차 탄소: 나타나지 않음` },
+    { id: 'S11', term: 'DEPT-90', desc: String.raw`**CH 탄소만** 나타나요.` },
+    { id: 'S12', term: '¹³C NMR 카보닐 위치', desc: String.raw`• 카복실산·에스터·아마이드: **160~185 ppm**
+• 알데하이드·케톤: **190~220 ppm**` },
+    { id: 'S13', term: '기준 진동 수', desc: String.raw`• 비선형: $3N - 6$ (H₂O → 3)
+• 선형: $3N - 5$ (CO₂ → 4)` },
+    { id: 'S14', term: 'IR 활성 조건', desc: String.raw`진동하는 동안 **쌍극자 모멘트가 변해야** 해요.
+CO₂ 대칭 신축은 비활성.` },
+    { id: 'S15', term: '알데하이드 C–H 신축', desc: String.raw`약 **2720, 2820 cm⁻¹**의 약한 이중선(페르미 공명).` },
+    { id: 'S16', term: 'Hz ↔ ppm 환산', desc: String.raw`$$\Delta\nu(\text{Hz}) = \Delta\delta(\text{ppm}) \times \nu_0(\text{MHz})$$
+예: 400 MHz에서 0.025 ppm → 10 Hz` },
+    { id: 'S17', term: '아이소프로필기의 ¹H NMR', desc: String.raw`칠중선(septet) 1H + 이중선(doublet) 6H` },
+    { id: 'S18', term: '공액이 C=O 파수에 주는 영향', desc: String.raw`공액하면 C=O 결합이 약해져 파수가 **낮아져요** (약 1715 → 1685 cm⁻¹).` }
   ]
 };
