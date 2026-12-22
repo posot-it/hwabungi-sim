@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화분기 실기 이론 정리</title>
+<meta name="description" content="화학분석기사 실기 필답형 9개 파트의 핵심 개념, 공식, 암기 카드. 문제집 사이트와 함께 써요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="화분기 실기 이론 정리">
+<meta property="og:description" content="화학분석기사 실기 필답형 9개 파트의 핵심 개념, 공식, 암기 카드. 문제집 사이트와 함께 써요.">
+<meta property="og:url" content="https://hwabungi-theory.vercel.app/">
+<meta property="og:image" content="https://hwabungi-theory.vercel.app/theory-thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+<header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6">
+    <div class="flex items-center justify-between gap-2.5 py-3">
+      <a href="#/" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/30 shrink-0 group-hover:scale-105 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">화분기 이론 정리</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">실기 필답형 핵심 개념 &amp; 암기 카드</p>
+        </div>
+      </a>
+      <div class="flex items-center gap-2">
+        <a id="questionsLink" href="https://hwabungi-sim.vercel.app/" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap">문제집 ↗</a>
+        <button id="themeToggleBtn" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="다크 모드 전환" title="다크 모드 전환">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav id="mainNav" class="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px" aria-label="이론 메뉴"></nav>
+  </div>
+</header>
+
+<main id="appRoot" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7"></main>
+
+<footer class="max-w-6xl w-full mx-auto px-3 sm:px-6 pb-8 pt-2 text-xs text-slate-400">
+  ※ 개인 공부 정리본과 AI를 바탕으로 만든 요약이에요. 교재·기출과 함께 참고용으로 써 주세요. 외운 카드 체크는 이 브라우저에만 저장돼요.
+</footer>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

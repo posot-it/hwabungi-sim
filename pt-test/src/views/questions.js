@@ -1,3 +1,4 @@
+import { THEORY_URL } from '../config.js';
 import { WRITTEN_UNITS } from '../data/catalog.js';
 import { render } from '../router.js';
 import { bindSpectrumTooltips, spectrumFor, stripSpectrumText } from '../spectrum.js';
@@ -229,7 +230,7 @@ export function renderSolverView(root, list) {
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2.5 py-0.5 rounded-lg font-mono text-xs font-extrabold bg-blue-600 text-white">${esc(q.id)}</span>
             <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${esc(q.part)}</span>
-            ${levelBadge(q.level)}${q.source === '예상' ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">예상</span>` : ''}
+            ${levelBadge(q.level)}${!isMcq && q.part ? `<a href="${THEORY_URL}#/part/${encodeURIComponent(q.part)}" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 hover:bg-emerald-100">이론 보기 ↗</a>` : ''}${q.source === '예상' ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">예상</span>` : ''}
           </div>
           ${statusBadge(curStatus)}
         </div>

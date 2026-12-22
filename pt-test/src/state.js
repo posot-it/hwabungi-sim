@@ -1,7 +1,6 @@
 import DEFAULT_WRITTEN_QUESTIONS from './data/writtenQuestions.json';
 import { MCQ_SUBJECTS, WRITTEN_PARTS } from './data/catalog.js';
 import { DEFAULT_MCQ_QUESTIONS } from './data/mcqQuestions.js';
-import { DEFAULT_THEORY } from './data/theoryCards.js';
 
 const STORAGE_KEY = 'hwabungi_study_v2';
 const loadState = () => {
@@ -17,23 +16,19 @@ const saved = loadState();
 
 export const state = {
   mode: saved.mode || 'written', // 'written' | 'mcq'
-  tab: 'home',                   // 'home' | 'theory' | 'questions' | 'quiz' | 'review'
+  tab: 'home',                   // 'home' | 'questions' | 'quiz' | 'review'
   theme: saved.theme || 'light',
   dDayDate: saved.dDayDate || '2027-04-24',
   dDayLabel: saved.dDayLabel || '2027 화분기 시험',
   progress: saved.progress || {},     // { [qId]: 'O' | 'X' | 'M' }
   memos: saved.memos || {},           // { [qId]: string }
-  theoryDone: saved.theoryDone || {}, // { [tId]: boolean }
   writtenQs: (saved.isCustomQ && saved.writtenQs) || DEFAULT_WRITTEN_QUESTIONS,
   mcqQs: DEFAULT_MCQ_QUESTIONS,
-  theory: (saved.isCustomT && saved.theory) || DEFAULT_THEORY,
   isCustomQ: !!saved.isCustomQ,
-  isCustomT: !!saved.isCustomT,
 
   // UI transient state
   qFilter: { viewBy: 'part', part: 'ALL', unit: 'ALL', level: 'ALL', status: 'ALL', keyword: 'ALL', search: '', source: 'ALL' },
   homeViewBy: 'part', // 'part' | 'unit'
-  tFilter: { category: 'ALL', round: 'ALL', search: '', focusMode: false, focusIdx: 0 },
   activeQId: null,
   activeQOrigin: 'questions', // 'questions' | 'review'
   answerRevealed: false,
@@ -50,11 +45,8 @@ export const persist = () => {
       dDayLabel: state.dDayLabel,
       progress: state.progress,
       memos: state.memos,
-      theoryDone: state.theoryDone,
       writtenQs: state.isCustomQ ? state.writtenQs : undefined,
-      theory: state.isCustomT ? state.theory : undefined,
-      isCustomQ: state.isCustomQ,
-      isCustomT: state.isCustomT
+      isCustomQ: state.isCustomQ
     }));
   } catch {
     // localStorage unavailable (private mode, quota exceeded)
