@@ -1,3 +1,4 @@
+import { THEORY_URL } from '../config.js';
 import { WRITTEN_UNITS } from '../data/catalog.js';
 import { calcDDay } from '../header.js';
 import { render, switchTab } from '../router.js';
@@ -8,7 +9,6 @@ export function renderHome(root) {
   const qs = getCurrentQuestions();
   const groups = getCurrentGroups();
   const wrongOrUnknown = qs.filter(q => state.progress[q.id] === 'X' || state.progress[q.id] === 'M').length;
-  const theoryMemorized = state.theory.filter(t => state.theoryDone[t.id]).length;
   const dText = calcDDay() || '미설정';
 
   root.innerHTML = `
@@ -38,9 +38,9 @@ export function renderHome(root) {
           <button id="qaQuiz" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">
             랜덤 퀴즈 시작
           </button>
-          <button id="qaTheory" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">
-            이론 카드 (${theoryMemorized}/${state.theory.length})
-          </button>
+          <a href="${THEORY_URL}" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">
+            이론 정리 보러 가기 ↗
+          </a>
         </div>
       </section>
 
@@ -124,7 +124,6 @@ export function renderHome(root) {
   $('homeDDayCard').onclick = () => $('dDayBtn').click();
   if ($('qaReview')) $('qaReview').onclick = () => switchTab('review');
   if ($('qaQuiz')) $('qaQuiz').onclick = () => switchTab('quiz');
-  if ($('qaTheory')) $('qaTheory').onclick = () => switchTab('theory');
   if ($('homeViewPartBtn')) $('homeViewPartBtn').onclick = () => { state.homeViewBy = 'part'; render(); };
   if ($('homeViewUnitBtn')) $('homeViewUnitBtn').onclick = () => { state.homeViewBy = 'unit'; render(); };
   document.querySelectorAll('.part-jump').forEach(btn => {

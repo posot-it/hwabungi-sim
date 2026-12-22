@@ -1,3 +1,4 @@
+import { THEORY_URL } from './config.js';
 import { render, switchTab } from './router.js';
 import { getCurrentQuestions, persist, state } from './state.js';
 import { $ } from './utils/dom.js';
@@ -44,6 +45,7 @@ export function syncHeader() {
 
 export function initHeader() {
   applyTheme();
+  $('theoryLink').href = THEORY_URL;
 
   $('themeToggleBtn').onclick = () => {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';

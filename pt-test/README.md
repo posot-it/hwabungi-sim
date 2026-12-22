@@ -25,13 +25,15 @@ src/
   header.js             테마, D-Day, 모드 전환
   modals.js             D-Day 설정, CSV 가져오기 / JSON 내보내기
   spectrum.js           IR · ¹H NMR · MS 스펙트럼 SVG
-  views/                홈, 이론 카드, 문항 풀이, 퀴즈, 오답 노트
+  config.js             이론 사이트 주소
+  views/                홈, 문항 풀이, 퀴즈, 오답 노트
   utils/                DOM 헬퍼, 텍스트·수식 포맷
-  data/                 문항·이론 카드 데이터
+  data/                 문항 데이터
 public/                 OG 썸네일 등 정적 파일
 ```
 
 문항을 고치려면 `src/data/writtenQuestions.json`을 수정하면 됩니다.
+이론 정리와 암기 카드는 같은 저장소의 `pt-theory` 사이트로 옮겼어요.
 
 ## 배포
 
