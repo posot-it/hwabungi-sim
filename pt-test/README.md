@@ -38,4 +38,5 @@ public/                 OG 썸네일 등 정적 파일
 ## 배포
 
 Vercel에서 Root Directory를 `pt-test`로 지정하면 Vite 프로젝트로 자동 인식됩니다.
+프로젝트 이름은 `hwabungi-pt-test`, 주소는 https://hwabungi-pt-test.vercel.app 예요. 예전 주소 hwabungi-sim.vercel.app 도 같은 사이트로 열려요.
 StackBlitz에서는 `stackblitz.com/github/posot-it/hwabungi-sim/tree/main/pt-test`로 열 수 있습니다.
