@@ -17,12 +17,13 @@ export function renderHome(root) {
             <span>${SUBJECTS.length}과목 · 문제 ${ALL_QUESTIONS.length}개 · 푼 문제 ${solved}개</span>
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">필기는 많이 풀어 보는 게 답이에요</h2>
-          <p class="text-sm text-violet-50">과목별로 한 문제씩 풀고 해설을 확인한 뒤, 모의고사로 실전 감각을 잡아요.</p>
+          <p class="text-sm text-violet-50">이론노트로 개념을 잡고, 과목별로 한 문제씩 풀며 해설을 확인한 뒤, 모의고사로 실전 감각을 잡아요.</p>
         </div>
         <div class="mt-5 flex flex-wrap gap-2">
           <a href="#/exam" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-violet-700 hover:bg-violet-50 shadow-sm transition">${examLabel}</a>
           <a href="#/wrong" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">오답노트 (${wrong})</a>
-          <a href="${THEORY_URL}" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">이론 정리 ↗</a>
+          <a href="#/notes" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">이론노트</a>
+          <a href="${THEORY_URL}" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">실기 이론 ↗</a>
         </div>
         ${last ? `<p class="mt-3 text-xs text-violet-100">지난 모의고사: 평균 ${last.avg}점 (${last.pass ? '합격' : '불합격'})</p>` : ''}
       </section>

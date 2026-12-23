@@ -1,4 +1,5 @@
 import { THEORY_URL } from '../config.js';
+import { chapterOf } from '../data/notes/index.js';
 import { THEORY_PARTS } from '../data/subjects/index.js';
 import { esc } from '../utils/dom.js';
 import { formatRich } from '../utils/format.js';
@@ -32,14 +33,18 @@ export function explanationHtml(q, picked) {
   const head = picked === null || picked === undefined
     ? `<div class="text-xs font-extrabold text-amber-600">안 푼 문항 · 정답 ${NUMS[q.answer]}</div>`
     : `<div class="text-xs font-extrabold ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${ok ? '정답이에요!' : `오답이에요. 정답은 ${NUMS[q.answer]}`}</div>`;
+  const ch = chapterOf(q);
+  const note = ch
+    ? `<a href="#/notes/${ch.no}/${esc(ch.chapter.id)}" class="inline-block mt-2 mr-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 hover:bg-violet-100">이론노트: ${esc(ch.chapter.title)}</a>`
+    : '';
   const theory = q.theory && THEORY_PARTS[q.theory]
-    ? `<a href="${THEORY_URL}#/part/${esc(q.theory)}" target="_blank" rel="noopener" class="inline-block mt-2 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 hover:bg-emerald-100">이론 보기: ${esc(THEORY_PARTS[q.theory])} ↗</a>`
+    ? `<a href="${THEORY_URL}#/part/${esc(q.theory)}" target="_blank" rel="noopener" class="inline-block mt-2 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 hover:bg-emerald-100">실기 이론: ${esc(THEORY_PARTS[q.theory])} ↗</a>`
     : '';
   return `
     <div class="mt-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
       ${head}
       <div class="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">${formatRich(q.exp)}</div>
-      ${theory}
+      ${note}${theory}
     </div>`;
 }
 
