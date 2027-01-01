@@ -41,5 +41,5 @@ public/                 OG 썸네일
 ## 배포
 
 Vercel에서 이 저장소로 새 프로젝트를 만들고 Root Directory를 `pt-sim-g`로 지정하면 Vite 프로젝트로 자동 인식됩니다.
-프로젝트 이름을 `hwabungi-pt-sim-g`로 하면 주소가 `https://hwabungi-pt-sim-g.vercel.app`이 되어 `og:url`, `og:image`와 맞습니다.
+Vercel 프로젝트 이름은 `hwabungi-sim-g`, 주소는 `https://hwabungi-sim-g.vercel.app`이고 `og:url`, `og:image`와 맞습니다.
 StackBlitz에서는 `stackblitz.com/github/posot-it/hwabungi-sim/tree/main/pt-sim-g`로 열 수 있습니다.
